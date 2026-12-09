@@ -1,0 +1,25 @@
+name: Keep Supabase alive
+
+on:
+  schedule:
+    # Dos veces al día (UTC). Supabase pide "unas pocas consultas al día".
+    - cron: '17 6,18 * * *'
+  workflow_dispatch:   # botón "Run workflow" para probarlo a mano
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consultar la base de datos (REST)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          # Una consulta real a una tabla = actividad de base de datos.
+          # --fail hace que el job falle (y GitHub te mande correo) si el proyecto está pausado.
+          curl --fail-with-body -sS \
+            "$SUPABASE_URL/rest/v1/gala_config?select=clave&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY"
+          echo
+          echo "OK $(date -u +%FT%TZ)"
