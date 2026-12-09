@@ -160,6 +160,13 @@ textarea{resize:vertical;min-height:110px;font-size:.92rem;line-height:1.6;}
 .nominado-btn.selected{border-color:var(--gold);background:rgba(245,200,66,.15);color:var(--gold);animation:select-pop .3s ease;}
 @keyframes select-pop{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
 .nominado-btn.maxed:not(.selected){opacity:.4;cursor:not-allowed;}
+.nominado-btn.con-foto{flex-direction:column;padding:14px 10px;}
+.nom-av{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--border);}
+.nominado-btn.selected .nom-av{border-color:var(--gold);}
+.nom-txt{display:flex;flex-direction:column;align-items:center;gap:2px;}
+.nom-rol{font-size:.68rem;font-weight:600;color:var(--muted);letter-spacing:.3px;}
+.personaje-item .pj-av{width:34px;height:34px;border-radius:50%;object-fit:cover;flex-shrink:0;}
+.personaje-item .pj-rol{display:block;font-size:.68rem;color:var(--muted);font-weight:600;}
 
 /* ── LOCKED CAT ── */
 .locked-cat{text-align:center;padding:30px 20px;}
@@ -636,6 +643,14 @@ textarea{resize:vertical;min-height:110px;font-size:.92rem;line-height:1.6;}
               <input type="text" id="nuevo-pj-nombre" placeholder="ej: Kaufmo">
             </div>
             <div class="field">
+              <label>Rol</label>
+              <input type="text" id="nuevo-pj-rol" placeholder="ej: Forajido">
+            </div>
+            <div class="field">
+              <label>Foto (ruta o URL)</label>
+              <input type="text" id="nuevo-pj-foto" placeholder="ej: /personajes/denji.jpg">
+            </div>
+            <div class="field">
               <label>Género</label>
               <div class="radio-group">
                 <label class="radio-opt" id="radio-masc" onclick="selGenero('M')"><input type="radio" name="genero" value="M"> 💙 Masculino</label>
@@ -1004,6 +1019,11 @@ let avatarCache={};
 let chatRealtimeChannel=null, chatAdminVerificado=false;
 let chatEnviando=false;
 let appLista = false;
+let PJ_INFO={}; // nombre -> {rol, avatar_url}
+function pjFoto(n){return (PJ_INFO[n]&&PJ_INFO[n].avatar_url)||avatarCache[n]||'';}
+function pjRol(n){return (PJ_INFO[n]&&PJ_INFO[n].rol)||'';}
+function pjEtiqueta(n){const r=pjRol(n);return r?`${n} · ${r}`:n;}
+function votosReq(cat){return Math.min(cat.votos,cat.nominados.filter(n=>n!==personajeActual).length);}
 
 /* ═══════════════════════════════════════════════════════════════════════
    UTILIDADES
@@ -1072,8 +1092,9 @@ function getCategorias(forzar=false){
   // Trofeo final — siempre al último
   cats.push({id:'mejor_semana',nombre:'El MEJOR personaje de toda la semana',emoji:'🏆',votos:3,ganadores:1,locked:false,nominados:[...todos]});
 
-  CATS_CACHE=cats;
-  return cats;
+  const vis=cats.filter(c=>c.nominados.length>0); // sin nominados no se muestra
+  CATS_CACHE=vis;
+  return vis;
 }
 function invalidarCatCache(){CATS_CACHE=null;}
 /* ═══════════════════════════════════════
@@ -1131,7 +1152,7 @@ async function inicializarApp(){
     const controller=new AbortController();
     const timeout=setTimeout(()=>controller.abort(),8000); // timeout 8s
     const [pjRes,cfgRes]=await Promise.all([
-      fetch(`${SUPABASE_URL}/rest/v1/gala_personajes?select=nombre,genero&order=nombre.asc`,
+      fetch(`${SUPABASE_URL}/rest/v1/gala_personajes?select=nombre,genero,rol,avatar_url&order=nombre.asc`,
         {headers:{'apikey':SUPABASE_KEY},signal:controller.signal}),
       fetch(`${SUPABASE_URL}/rest/v1/gala_config?clave=eq.nuevo_destacado&select=valor`,
         {headers:{'apikey':SUPABASE_KEY},signal:controller.signal})
@@ -1140,6 +1161,7 @@ async function inicializarApp(){
     const pjData=await pjRes.json();
     const cfgData=await cfgRes.json();
     if(Array.isArray(pjData)&&pjData.length>0){
+      PJ_INFO={};pjData.forEach(p=>{PJ_INFO[p.nombre]={rol:p.rol||'',avatar_url:p.avatar_url||''};});
       CHICOS=pjData.filter(p=>p.genero==='M').map(p=>p.nombre);
       CHICAS=pjData.filter(p=>p.genero==='F').map(p=>p.nombre);
     }else{
@@ -1172,8 +1194,9 @@ ov.style.transition='opacity .4s ease';
 }
 
 function setFallback(){
-  CHICOS=["Abel","Kinger","Jax Evil","Jax Fight Club","Ming","Caine","Zooble Masculino"];
-  CHICAS=["Ribbit","Zooble","Gangle","Queenie","Zooble Skating","Bubble","Pomni Ringmaster","Ragatha","Pomni","Pomni Skating","Npc","Bubble Evil","Ragatha Skating"];
+  CHICOS=["Denji","Link","Ben Drowned","Willy Wonka","Satoru Gojo"];
+  CHICAS=["Zelda"];
+  PJ_INFO={"Denji":{rol:"Forajido",avatar_url:"/personajes/denji.jpg"},"Link":{rol:"Domador de caballos",avatar_url:"/personajes/link.jpg"},"Zelda":{rol:"Banquera",avatar_url:"/personajes/zelda.jpg"},"Ben Drowned":{rol:"Maquinista de tren",avatar_url:"/personajes/ben-drowned.jpg"},"Willy Wonka":{rol:"Emprendedor",avatar_url:"/personajes/willy-wonka.jpg"},"Satoru Gojo":{rol:"Forajido",avatar_url:"/personajes/satoru-gojo.jpg"}};
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -1221,7 +1244,7 @@ function showScreen(id){
 function cargarPersonajesSelect(){
   const sel=document.getElementById('sel-personaje');
   while(sel.options.length>1)sel.remove(1);
-  getTodos().sort().forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent=p;sel.appendChild(o);});
+  getTodos().sort().forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent=pjEtiqueta(p);sel.appendChild(o);});
 }
 
 function cargarPersonajesChatSelect(){
@@ -1229,7 +1252,7 @@ function cargarPersonajesChatSelect(){
   while(sel.options.length>1)sel.remove(1);
   const adminOpt=document.createElement('option');adminOpt.value='__admin__';adminOpt.textContent='🔐 Abel (Admin) — requiere clave';sel.appendChild(adminOpt);
   const sep=document.createElement('option');sep.disabled=true;sep.textContent='──────────────';sel.appendChild(sep);
-  getTodos().sort().forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent=p;sel.appendChild(o);});
+  getTodos().sort().forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent=pjEtiqueta(p);sel.appendChild(o);});
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -1278,17 +1301,21 @@ function renderCategoria(){
     document.getElementById('btn-next').textContent=esUltima?'📋 VER RESUMEN':'AVANZAR ➜';
     return;
   }
-  const pips=Array.from({length:cat.votos},(_,i)=>`<div class="votes-pip ${i<votosActuales.length?'filled':''}"></div>`).join('');
+  const req=votosReq(cat);
+  const pips=Array.from({length:req},(_,i)=>`<div class="votes-pip ${i<votosActuales.length?'filled':''}"></div>`).join('');
   const nomFiltrados=cat.nominados.filter(n=>n!==personajeActual);
   const nomHTML=nomFiltrados.map(n=>{
-    const sel=votosActuales.includes(n);const maxed=votosActuales.length>=cat.votos&&!sel;
-    return `<button class="nominado-btn ${sel?'selected':''} ${maxed?'maxed':''}" onclick="toggleVoto('${n.replace(/'/g,"\\'")}',${cat.votos},event)">${sel?'⭐ ':''}${esc(n)}</button>`;
+    const sel=votosActuales.includes(n);const maxed=votosActuales.length>=req&&!sel;
+    const foto=pjFoto(n),rol=pjRol(n);
+    const av=foto?`<img class="nom-av" src="${esc(foto)}" alt="" loading="lazy" onerror="this.style.display='none'">`:'';
+    const rl=rol?`<span class="nom-rol">${esc(rol)}</span>`:'';
+    return `<button class="nominado-btn ${(foto||rol)?'con-foto':''} ${sel?'selected':''} ${maxed?'maxed':''}" onclick="toggleVoto('${n.replace(/'/g,"\\'")}',${req},event)">${av}<span class="nom-txt"><span>${sel?'⭐ ':''}${esc(n)}</span>${rl}</span></button>`;
   }).join('');
   card.innerHTML=`
     <div class="cat-badge">${cat.emoji} ${cat.nombre}</div>
-    <div class="card-sub">Vota por exactamente <strong style="color:var(--gold3)">${cat.votos} personaje${cat.votos>1?'s':''}</strong>.
+    <div class="card-sub">${req>0?`Vota por exactamente <strong style="color:var(--gold3)">${req} personaje${req>1?'s':''}</strong>.`:'No hay nominados disponibles para ti en esta categoría. Pulsa siguiente.'}
     <span style="color:var(--muted);font-size:.8rem">(Top ${cat.ganadores} recibirán premio)</span></div>
-    <div class="votes-counter">${pips}<span class="votes-label">${votosActuales.length}/${cat.votos} seleccionados</span></div>
+    <div class="votes-counter">${pips}<span class="votes-label">${votosActuales.length}/${req} seleccionados</span></div>
     <div class="nominados-grid">${nomHTML}</div>`;
   document.getElementById('btn-next').textContent=esUltima?'📋 VER RESUMEN':'SIGUIENTE ➜';
 }
@@ -1306,7 +1333,7 @@ function nextCategoria(){
   const CATS=getCategorias();const cat=CATS[catIndex];
   if(!cat.locked){
     const n=(todosLosVotos[cat.id]||[]).length;
-    if(n!==cat.votos){showMsg('vote-msg',`Debes votar por exactamente ${cat.votos} personaje${cat.votos>1?'s':''}. Llevas ${n} seleccionado${n!==1?'s':''}.`,'error');return;}
+    const req=votosReq(cat);if(n!==req){showMsg('vote-msg',`Debes votar por exactamente ${req} personaje${req>1?'s':''}. Llevas ${n} seleccionado${n!==1?'s':''}.`,'error');return;}
   }
   document.getElementById('vote-msg').style.display='none';
   if(catIndex<CATS.length-1){catIndex++;renderCategoria();}else{mostrarResumen();}
@@ -2262,24 +2289,24 @@ function renderListaGrupo(cid,lista,genero){
   if(!lista.length){c.innerHTML='<div style="color:var(--muted);font-size:.85rem;padding:8px">Sin personajes</div>';return;}
   [...lista].sort().forEach(nombre=>{
     const div=document.createElement('div');div.className='personaje-item';
-    div.innerHTML=`<span class="pj-name">${esc(nombre)}</span><span class="genero-tag ${genero==='M'?'m':'f'}">${genero==='M'?'♂':'♀'}</span><button class="pj-del" title="Eliminar" onclick="confirmarEliminarPersonaje('${nombre.replace(/'/g,"\\'")}')">✕</button>`;
+    div.innerHTML=`${pjFoto(nombre)?`<img class="pj-av" src="${esc(pjFoto(nombre))}" alt="" onerror="this.style.display='none'">`:''}<span class="pj-name">${esc(nombre)}${pjRol(nombre)?`<small class="pj-rol">${esc(pjRol(nombre))}</small>`:''}</span><span class="genero-tag ${genero==='M'?'m':'f'}">${genero==='M'?'♂':'♀'}</span><button class="pj-del" title="Eliminar" onclick="confirmarEliminarPersonaje('${nombre.replace(/'/g,"\\'")}')">✕</button>`;
     c.appendChild(div);
   });
 }
 
 async function agregarPersonaje(){
-  const nombreRaw=document.getElementById('nuevo-pj-nombre').value.trim();const rb=document.getElementById('pj-result-box');
+  const nombreRaw=document.getElementById('nuevo-pj-nombre').value.trim();const rolRaw=document.getElementById('nuevo-pj-rol').value.trim();const fotoRaw=document.getElementById('nuevo-pj-foto').value.trim();const rb=document.getElementById('pj-result-box');
   if(!nombreRaw){showMsg('nuevo-pj-msg','Escribe el nombre.','error');return;}
   if(!generoSeleccionado){showMsg('nuevo-pj-msg','Selecciona el género.','error');return;}
   const nombreNorm=normalizar(nombreRaw);const duplicado=getTodos().find(p=>normalizar(p)===nombreNorm);
   if(duplicado){showMsg('nuevo-pj-msg',`Ya existe un personaje similar: "${esc(duplicado)}".`,'error');return;}
   try{
-    const res=await fetch(`${SUPABASE_URL}/rest/v1/gala_personajes`,{method:'POST',headers:{...authHeaders(true),'Prefer':'return=minimal'},body:JSON.stringify({nombre:nombreRaw,genero:generoSeleccionado})});
+    const res=await fetch(`${SUPABASE_URL}/rest/v1/gala_personajes`,{method:'POST',headers:{...authHeaders(true),'Prefer':'return=minimal'},body:JSON.stringify({nombre:nombreRaw,genero:generoSeleccionado,rol:rolRaw||null,avatar_url:fotoRaw||null})});
     if(!res.ok)throw new Error();
   }catch(e){showMsg('nuevo-pj-msg','Error al guardar.','error');return;}
-  if(generoSeleccionado==='M')CHICOS.push(nombreRaw);else CHICAS.push(nombreRaw);
+  if(generoSeleccionado==='M')CHICOS.push(nombreRaw);else CHICAS.push(nombreRaw);PJ_INFO[nombreRaw]={rol:rolRaw,avatar_url:fotoRaw};
   invalidarCatCache();rb.innerHTML=`✅ "${esc(nombreRaw)}" agregado.`;rb.style.display='block';
-  document.getElementById('nuevo-pj-nombre').value='';generoSeleccionado='';
+  document.getElementById('nuevo-pj-nombre').value='';document.getElementById('nuevo-pj-rol').value='';document.getElementById('nuevo-pj-foto').value='';generoSeleccionado='';
   document.getElementById('radio-masc').classList.remove('sel');document.getElementById('radio-fem').classList.remove('sel');
   renderListaPersonajes();cargarPersonajesSelect();cargarPersonajesChatSelect();verificarCambiosCategorias();
 }
@@ -2289,7 +2316,7 @@ async function confirmarEliminarPersonaje(nombre){if(!confirm(`¿Eliminar a "${n
 async function eliminarPersonaje(nombre){
   const rb=document.getElementById('pj-result-box');
   const iC=CHICOS.indexOf(nombre);const iCh=CHICAS.indexOf(nombre);
-  if(iC>-1)CHICOS.splice(iC,1);if(iCh>-1)CHICAS.splice(iCh,1);
+  if(iC>-1)CHICOS.splice(iC,1);if(iCh>-1)CHICAS.splice(iCh,1);delete PJ_INFO[nombre];
   try{await fetch(`${SUPABASE_URL}/rest/v1/gala_historial?personaje=eq.${encodeURIComponent(nombre)}`,{method:'DELETE',headers:authHeaders(true)});}catch(e){}
   try{await fetch(`${SUPABASE_URL}/rest/v1/gala_personajes?nombre=eq.${encodeURIComponent(nombre)}`,{method:'DELETE',headers:authHeaders(true)});}catch(e){}
   invalidarCatCache();
