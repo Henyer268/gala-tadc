@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="GALA TADC">
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
 <title>GALA TADC — Personaje Favorito de la Seman</title>
-<link href="https://fonts.googleapis.com/css2?famialy=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* ═══════════════════════════════════════════════════════════════
    VARIABLES & RESET
@@ -435,6 +435,52 @@ body:not(.con-sesion) .tabs, body:not(.con-sesion) #user-bar{display:none !impor
 .welcome-quien img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);}
 .welcome-quien small{color:var(--muted);font-weight:600;}
 .chat-rol{color:var(--muted);font-weight:600;font-size:.72rem;}
+
+/* ═══════════════════════════════════════════════════════════════
+   FIX MÓVIL — evita desbordes horizontales (los hijos de grid/flex
+   no se encogían por min-width:auto y ensanchaban toda la página)
+═══════════════════════════════════════════════════════════════ */
+html{-webkit-text-size-adjust:100%;overflow-x:hidden;}
+body{max-width:100%;}
+.container{width:100%;}
+.card,.admin-panel,.admin-section,.hist-table{min-width:0;max-width:100%;}
+.nominados-grid>*,.desemp-nominados>*,.personajes-grid>*,.hist-row>*,.hist-thead>*,
+div[style*="grid-template-columns:1fr 1fr"]>*{min-width:0;}
+.personajes-grid{grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));}
+.personaje-item{min-width:0;}
+.personaje-item .pj-name{min-width:0;overflow-wrap:anywhere;}
+.h-name{min-width:0;overflow-wrap:anywhere;}
+/* el input de correo no tenía estilo (salía blanco) */
+input[type="email"],input[type="number"],input[type="url"],input[type="search"]{
+  width:100%;background:var(--card2);border:1px solid var(--border);border-radius:10px;
+  padding:13px 16px;color:var(--white);font-family:'Nunito',sans-serif;font-size:.95rem;
+  font-weight:700;outline:none;transition:border-color .3s;appearance:none;min-width:0;}
+input[type="email"]:focus{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(245,200,66,.1);}
+input[type="email"]::placeholder,input[type="text"]::placeholder{color:var(--muted);opacity:.7;}
+select{padding-right:38px;text-overflow:ellipsis;min-width:0;}
+.select-wrap{min-width:0;}
+.admin-input-row{flex-wrap:wrap;}
+.admin-input-row input{flex:1 1 180px;min-width:0;}
+.admin-btn-sm{white-space:nowrap;flex:0 0 auto;}
+.reset-pts-wrap .select-wrap{flex:2 1 180px !important;}
+.reset-pts-wrap .btn{flex:1 1 120px !important;}
+
+@media(max-width:500px){
+  .container{padding:14px 12px;}
+  .gala-header{padding:20px 0 16px;margin-bottom:20px;}
+  .gala-sub{font-size:.68rem;letter-spacing:2px;}
+  .card{padding:20px 14px;border-radius:16px;}
+  .admin-panel{padding:14px 10px;}
+  .admin-section{padding:14px 12px;}
+  .btn{font-size:.85rem;letter-spacing:1px;padding:14px 10px;}
+  .admin-btn-sm{padding:13px 14px;font-size:.8rem;}
+  .admin-input-row .admin-btn-sm,.reset-pts-wrap .btn{width:100%;}
+  .personajes-grid{grid-template-columns:1fr;}
+  .hist-thead,.hist-row{grid-template-columns:30px minmax(0,1fr) 88px 64px;padding-left:10px;padding-right:10px;}
+  .hist-thead{font-size:.56rem;letter-spacing:.3px;padding-top:10px;padding-bottom:10px;}
+  .h-name{font-size:.85rem;}
+  .h-stars,.h-trophies{font-size:.75rem;gap:1px;}
+}
 </style>
 </head>
 <body>
