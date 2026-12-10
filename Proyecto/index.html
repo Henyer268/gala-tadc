@@ -413,6 +413,28 @@ textarea{resize:vertical;min-height:110px;font-size:.92rem;line-height:1.6;}
 .av-skip{font-size:.75rem;color:var(--muted);margin-top:10px;cursor:pointer;text-decoration:underline;display:block;}
 /* Avatar con foto en burbuja */
 .chat-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;}
+/* ── LOGIN / CREAR PERSONAJE / BARRA DE USUARIO ── */
+body:not(.con-sesion) .tabs, body:not(.con-sesion) #user-bar{display:none !important;}
+.google-btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:14px 18px;background:#fff;color:#1f1f1f;border:none;border-radius:12px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.98rem;cursor:pointer;transition:transform .15s,box-shadow .2s;box-shadow:0 2px 10px rgba(0,0,0,.35);}
+.google-btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.45);}
+.google-btn:disabled{opacity:.65;cursor:wait;}
+.google-btn svg{width:22px;height:22px;flex-shrink:0;}
+.login-note{font-size:.78rem;color:var(--muted);text-align:center;margin-top:14px;line-height:1.5;}
+.foto-crear{width:130px;height:130px;border-radius:50%;border:3px dashed var(--border2);margin:6px auto 8px;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;background:var(--card2);font-size:2.4rem;transition:border-color .2s;}
+.foto-crear:hover{border-color:var(--gold);}
+.foto-crear img{width:100%;height:100%;object-fit:cover;display:block;}
+.foto-crear.con-foto{border-style:solid;border-color:var(--gold);}
+#user-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;padding:8px 12px;background:var(--card);border:1px solid var(--border);border-radius:14px;}
+.ub-quien{display:flex;align-items:center;gap:10px;min-width:0;}
+.ub-av{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--gold2);flex-shrink:0;background:var(--card2);}
+.ub-txt{font-weight:800;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ub-txt small{color:var(--muted);font-weight:600;}
+.ub-salir{background:none;border:1px solid var(--border2);color:var(--muted);border-radius:10px;padding:7px 12px;font-family:'Cinzel',serif;font-size:.68rem;letter-spacing:1px;cursor:pointer;white-space:nowrap;}
+.ub-salir:hover{color:#fca5a5;border-color:rgba(239,68,68,.5);}
+.welcome-quien{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:16px;font-weight:800;}
+.welcome-quien img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);}
+.welcome-quien small{color:var(--muted);font-weight:600;}
+.chat-rol{color:var(--muted);font-weight:600;font-size:.72rem;}
 </style>
 </head>
 <body>
@@ -435,6 +457,8 @@ textarea{resize:vertical;min-height:110px;font-size:.92rem;line-height:1.6;}
     <div class="gala-sub">The Amazing Digital Circus</div>
   </div>
 
+  <div id="user-bar"></div>
+
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('votar')">
       <span class="tab-icon">⭐</span><span class="tab-label">Votar</span>
@@ -453,21 +477,39 @@ textarea{resize:vertical;min-height:110px;font-size:.92rem;line-height:1.6;}
     </button>
   </div>
 
-  <!-- ══ VOTAR: selección personaje ══ -->
-  <div class="screen active" id="screen-select">
+  <!-- ══ LOGIN CON GOOGLE ══ -->
+  <div class="screen" id="screen-login">
     <div class="card">
-      <div class="card-title">🎭 ¿Con qué personaje ingresas?</div>
-      <div class="card-sub">Selecciona tu personaje para comenzar a votar en la gala de esta semana.</div>
-      <div class="field">
-        <label>Tu personaje</label>
-        <div class="select-wrap">
-          <select id="sel-personaje"><option value="">— Selecciona tu personaje —</option></select>
-        </div>
-      </div>
-      <div class="msg" id="select-msg"></div>
-      <button class="btn btn-gold" onclick="confirmarPersonaje()">
-        🎪 INGRESAR A LA GALA<span class="btn-spinner"></span>
+      <div class="card-title">🎭 Entra a la gala</div>
+      <div class="card-sub">Inicia sesión con tu cuenta de Google. Tu personaje queda ligado a tu cuenta, así nadie más puede votar ni hablar por ti.</div>
+      <button class="google-btn" id="btn-google" onclick="loginGoogle()">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Continuar con Google
       </button>
+      <div class="msg" id="login-msg"></div>
+      <div class="login-note">Solo usamos tu cuenta para identificarte. Los demás no ven tu correo.</div>
+    </div>
+  </div>
+
+  <!-- ══ CREAR PERSONAJE (solo la primera vez) ══ -->
+  <div class="screen" id="screen-crear">
+    <div class="card">
+      <div class="card-title">✨ Crea tu personaje</div>
+      <div class="card-sub">Se hace una sola vez. Así te verán los demás: <strong style="color:var(--gold3)">foto + Nombre · Rol</strong>.</div>
+      <div class="foto-crear" id="foto-crear" onclick="document.getElementById('foto-file').click()"><span id="foto-icon">📷</span></div>
+      <div style="text-align:center;font-size:.76rem;color:var(--muted);margin-bottom:16px">Toca el círculo para elegir una imagen de tu teléfono o tu PC</div>
+      <input type="file" id="foto-file" accept="image/*" style="display:none" onchange="elegirFotoPersonaje(this)">
+      <div class="field">
+        <label>Nombre del personaje</label>
+        <input type="text" id="crear-nombre" maxlength="30" placeholder="ej: Satoru Gojo" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>Rol del personaje</label>
+        <input type="text" id="crear-rol" maxlength="40" placeholder="ej: Forajido" autocomplete="off">
+      </div>
+      <div class="msg" id="crear-msg"></div>
+      <button class="btn btn-gold" id="btn-crear" onclick="crearMiPersonaje()">✨ CREAR MI PERSONAJE<span class="btn-spinner"></span></button>
+      <button class="btn btn-outline" style="margin-top:10px" onclick="cerrarSesion()">Cerrar sesión</button>
     </div>
   </div>
 
@@ -475,6 +517,7 @@ textarea{resize:vertical;min-height:110px;font-size:.92rem;line-height:1.6;}
   <div class="screen" id="screen-welcome">
     <div class="card">
       <div class="card-title">🌟 Bienvenida a la Gala</div>
+      <div class="welcome-quien" id="welcome-quien"></div>
       <div class="welcome-msg">
         <span class="deco">⭐🏆⭐🏆⭐🏆⭐🏆⭐🏆⭐🏆⭐🏆⭐🏆⭐🏆</span>
         Holaaaaa a todos y bienvenidos a la <strong>GALA del personaje favorito de la semana!!!</strong>
@@ -534,7 +577,7 @@ textarea{resize:vertical;min-height:110px;font-size:.92rem;line-height:1.6;}
         <strong>Espera los resultados pacientemente</strong> por el anfitrión de la gala,<br>
         <strong>Abel</strong> 🌟
       </div>
-      <button class="btn btn-outline" style="max-width:280px;margin:0 auto;display:block" onclick="volverInicio()">← VOLVER AL INICIO</button>
+      <button class="btn btn-outline" style="max-width:280px;margin:0 auto;display:block" onclick="switchTab('tabla');loadHistorial()">🏆 VER CAMPEONES</button>
     </div>
   </div>
 
@@ -636,37 +679,20 @@ textarea{resize:vertical;min-height:110px;font-size:.92rem;line-height:1.6;}
           <div class="admin-section-title">👤 Gestión de Personajes</div>
           <div style="font-size:.82rem;color:var(--muted);margin-bottom:14px">Administra los personajes que participan en la gala y en el chat.</div>
 
-          <div style="margin-bottom:16px">
-            <div style="font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:1.5px;color:var(--gold2);margin-bottom:10px;text-transform:uppercase">➕ Agregar nuevo personaje</div>
-            <div class="field">
-              <label>Nombre del personaje</label>
-              <input type="text" id="nuevo-pj-nombre" placeholder="ej: Kaufmo">
-            </div>
-            <div class="field">
-              <label>Rol</label>
-              <input type="text" id="nuevo-pj-rol" placeholder="ej: Forajido">
-            </div>
-            <div class="field">
-              <label>Foto (ruta o URL)</label>
-              <input type="text" id="nuevo-pj-foto" placeholder="ej: /personajes/denji.jpg">
-            </div>
-            <div class="field">
-              <label>Género</label>
-              <div class="radio-group">
-                <label class="radio-opt" id="radio-masc" onclick="selGenero('M')"><input type="radio" name="genero" value="M"> 💙 Masculino</label>
-                <label class="radio-opt" id="radio-fem" onclick="selGenero('F')"><input type="radio" name="genero" value="F"> 💖 Femenino</label>
-              </div>
-            </div>
-            <div class="msg" id="nuevo-pj-msg"></div>
-            <button class="btn btn-gold" onclick="agregarPersonaje()">➕ AGREGAR PERSONAJE</button>
-          </div>
-
-          <div style="font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:8px">💙 Masculinos</div>
+          <div style="font-size:.8rem;color:var(--muted);margin-bottom:12px">Cada persona crea su propio personaje al entrar con su cuenta de Google. Aquí solo puedes <strong style="color:var(--gold3)">eliminar</strong> uno (también libera su cuenta para que cree otro).</div>
           <div class="personajes-grid" id="lista-chicos"></div>
-          <hr class="sep">
-          <div style="font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:8px">💖 Femeninas</div>
-          <div class="personajes-grid" id="lista-chicas"></div>
           <div class="admin-result-box" id="pj-result-box"></div>
+        </div>
+
+        <div class="admin-section">
+          <div class="admin-section-title">🛡️ Administradores</div>
+          <div style="font-size:.82rem;color:var(--muted);margin-bottom:12px">Solo estas cuentas de Google pueden usar los paneles de admin, y además necesitan la contraseña.</div>
+          <div class="personajes-grid" id="lista-admins"></div>
+          <div class="admin-input-row" style="margin-top:8px">
+            <input type="email" id="nuevo-admin-email" placeholder="correo@gmail.com" onkeydown="if(event.key==='Enter')agregarAdminEmail()">
+            <button class="btn btn-gold admin-btn-sm" onclick="agregarAdminEmail()">AGREGAR</button>
+          </div>
+          <div class="msg" id="admin-admins-msg"></div>
         </div>
 
         <div class="admin-section">
@@ -774,38 +800,10 @@ textarea{resize:vertical;min-height:110px;font-size:.92rem;line-height:1.6;}
 
   <!-- ══ 💬 CHAT ══ -->
   <div class="screen" id="screen-chat">
-    <div id="chat-pick-wrap">
-  <div class="chat-select-card">
-    <div style="font-size:2.5rem;margin-bottom:10px">💬</div>
-    <div class="chat-select-title">Chat en Vivo — TADC Gala</div>
-    <div class="chat-select-sub">Elige tu personaje y sube una foto de perfil.</div>
-
-    <!-- PASO AVATAR -->
-    <div class="avatar-step">
-      <div class="avatar-ring" id="av-ring" onclick="document.getElementById('av-file').click()">
-        <div class="av-icon" id="av-icon">📷</div>
-        <div class="av-overlay" id="av-overlay">Cambiar</div>
-      </div>
-      <span class="av-hint">Toca para subir foto de tu personaje</span>
-      <span class="av-skip" onclick="saltarFoto()">Omitir — usar iniciales</span>
-      <input type="file" id="av-file" accept="image/*" style="display:none" onchange="cargarFotoAvatar(this)">
-    </div>
-
-    <div class="field" style="text-align:left;margin-bottom:14px;margin-top:8px">
-      <label>¿Con qué personaje entras al chat?</label>
-      <div class="select-wrap">
-        <select id="chat-sel-personaje"><option value="">— Selecciona tu personaje —</option></select>
-      </div>
-    </div>
-    <div class="msg" id="chat-pick-msg"></div>
-    <button class="btn btn-gold" onclick="confirmarPersonajeChat()">💬 ENTRAR AL CHAT</button>
-  </div>
-</div>
-
     <div id="chat-activo-wrap" style="display:none">
       <div class="chat-who-bar">
         <div>
-          <span class="chat-who-label">Hablando como: </span>
+          <span class="chat-who-label">Escribes como: </span>
           <span class="chat-who-name" id="chat-who-nombre">—</span>
         </div>
         <div style="display:flex;align-items:center;gap:12px">
@@ -813,7 +811,6 @@ textarea{resize:vertical;min-height:110px;font-size:.92rem;line-height:1.6;}
             <div class="chat-live-dot"></div>
             <span class="chat-live-text">En Vivo</span>
           </div>
-          <button class="btn btn-outline" style="width:auto;padding:6px 14px;font-size:.7rem" onclick="salirChat()">← Cambiar</button>
         </div>
       </div>
 
@@ -1020,6 +1017,7 @@ let chatRealtimeChannel=null, chatAdminVerificado=false;
 let chatEnviando=false;
 let appLista = false;
 let PJ_INFO={}; // nombre -> {rol, avatar_url}
+let TODOS=[]; // todos los nombres de personajes
 function pjFoto(n){return (PJ_INFO[n]&&PJ_INFO[n].avatar_url)||avatarCache[n]||'';}
 function pjRol(n){return (PJ_INFO[n]&&PJ_INFO[n].rol)||'';}
 function pjEtiqueta(n){const r=pjRol(n);return r?`${n} · ${r}`:n;}
@@ -1041,7 +1039,7 @@ function btnLoading(id,on){
   el.classList.toggle('loading',on);el.disabled=on;
 }
 function normalizar(s){return String(s||'').toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
-function getTodos(){return[...CHICOS,...CHICAS];}
+function getTodos(){return[...TODOS];}
 function contarVersiones(g){return getTodos().filter(p=>normalizar(p).includes(g)).length;}
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -1102,45 +1100,8 @@ function invalidarCatCache(){CATS_CACHE=null;}
 ═══════════════════════════════════════ */
 let chatAvatarDataUrl = null;
 
-function cargarFotoAvatar(input) {
-  const file = input.files[0];
-  if (!file) return;
-  if (file.size > 3 * 1024 * 1024) { alert('La imagen no debe superar 3MB.'); return; }
-  const reader = new FileReader();
-  reader.onload = e => {
-    const img = new Image();
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      const SIZE = 160;
-      canvas.width = SIZE; canvas.height = SIZE;
-      const ctx = canvas.getContext('2d');
-      ctx.beginPath();
-      ctx.arc(SIZE/2, SIZE/2, SIZE/2, 0, Math.PI*2);
-      ctx.clip();
-      const minDim = Math.min(img.width, img.height);
-      const sx = (img.width - minDim) / 2;
-      const sy = (img.height - minDim) / 2;
-      ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, SIZE, SIZE);
-      chatAvatarDataUrl = canvas.toDataURL('image/jpeg', 0.88);
-      // Mostrar preview en el círculo
-      const ring = document.getElementById('av-ring');
-      ring.innerHTML = `<img src="${chatAvatarDataUrl}" alt="avatar"><div class="av-overlay">Cambiar</div>`;
-      ring.style.borderStyle = 'solid';
-      ring.style.borderColor = 'var(--gold)';
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
-  input.value = '';
-}
 
-function saltarFoto() {
-  chatAvatarDataUrl = null;
-  const ring = document.getElementById('av-ring');
-  ring.innerHTML = '<div class="av-icon">📷</div><div class="av-overlay">Cambiar</div>';
-  ring.style.borderStyle = 'dashed';
-  ring.style.borderColor = '';
-}
+
 /* ═══════════════════════════════════════════════════════════════════════
    INICIALIZACIÓN — BUG FIX: código de finalización SIEMPRE se ejecuta
 ═══════════════════════════════════════════════════════════════════════ */
@@ -1160,10 +1121,8 @@ async function inicializarApp(){
     clearTimeout(timeout);
     const pjData=await pjRes.json();
     const cfgData=await cfgRes.json();
-    if(Array.isArray(pjData)&&pjData.length>0){
-      PJ_INFO={};pjData.forEach(p=>{PJ_INFO[p.nombre]={rol:p.rol||'',avatar_url:p.avatar_url||''};});
-      CHICOS=pjData.filter(p=>p.genero==='M').map(p=>p.nombre);
-      CHICAS=pjData.filter(p=>p.genero==='F').map(p=>p.nombre);
+    if(Array.isArray(pjData)){
+      aplicarPersonajes(pjData);
     }else{
       setFallback();usoFallback=true;
     }
@@ -1185,19 +1144,14 @@ async function inicializarApp(){
   }
   appLista = true;
 CATS_CACHE = null;
-ov.style.transition='opacity .4s ease';
+}
+function ocultarOverlay(){
+  const ov=document.getElementById('init-overlay');if(!ov)return;
+  ov.style.transition='opacity .4s ease';
   ov.style.opacity='0';
-  setTimeout(()=>{
-    ov.style.display='none';
-    ov.remove();
-  },420);
+  setTimeout(()=>{ov.style.display='none';ov.remove();},420);
 }
 
-function setFallback(){
-  CHICOS=["Denji","Link","Ben Drowned","Willy Wonka","Satoru Gojo"];
-  CHICAS=["Zelda"];
-  PJ_INFO={"Denji":{rol:"Forajido",avatar_url:"/personajes/denji.jpg"},"Link":{rol:"Domador de caballos",avatar_url:"/personajes/link.jpg"},"Zelda":{rol:"Banquera",avatar_url:"/personajes/zelda.jpg"},"Ben Drowned":{rol:"Maquinista de tren",avatar_url:"/personajes/ben-drowned.jpg"},"Willy Wonka":{rol:"Emprendedor",avatar_url:"/personajes/willy-wonka.jpg"},"Satoru Gojo":{rol:"Forajido",avatar_url:"/personajes/satoru-gojo.jpg"}};
-}
 
 /* ═══════════════════════════════════════════════════════════════════════
    PARTÍCULAS
@@ -1228,12 +1182,6 @@ function switchTab(tab){
   else if(tab==='desempate'){ showScreen('screen-desempate'); }
 }
 
-function mostrarPantallaVotar(){
-  if(!personajeActual){ showScreen('screen-select'); return; }
-  const activas=['screen-welcome','screen-voting','screen-resumen','screen-thanks'];
-  const yaActiva=activas.some(id=>{const s=document.getElementById(id);return s&&s.classList.contains('active');});
-  if(!yaActiva)showScreen('screen-select');
-}
 
 function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
@@ -1241,30 +1189,11 @@ function showScreen(id){
   window.scrollTo(0,0);
 }
 
-function cargarPersonajesSelect(){
-  const sel=document.getElementById('sel-personaje');
-  while(sel.options.length>1)sel.remove(1);
-  getTodos().sort().forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent=pjEtiqueta(p);sel.appendChild(o);});
-}
 
-function cargarPersonajesChatSelect(){
-  const sel=document.getElementById('chat-sel-personaje');
-  while(sel.options.length>1)sel.remove(1);
-  const adminOpt=document.createElement('option');adminOpt.value='__admin__';adminOpt.textContent='🔐 Abel (Admin) — requiere clave';sel.appendChild(adminOpt);
-  const sep=document.createElement('option');sep.disabled=true;sep.textContent='──────────────';sel.appendChild(sep);
-  getTodos().sort().forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent=pjEtiqueta(p);sel.appendChild(o);});
-}
 
 /* ═══════════════════════════════════════════════════════════════════════
    FLUJO VOTACIÓN
 ═══════════════════════════════════════════════════════════════════════ */
-function confirmarPersonaje(){
-  const sel=document.getElementById('sel-personaje');
-  if(!sel.value){showMsg('select-msg','Debes seleccionar tu personaje.','error');return;}
-  personajeActual=sel.value;
-  document.getElementById('select-msg').style.display='none';
-  showScreen('screen-welcome');
-}
 
 function checkTerms(){document.getElementById('btn-start').disabled=!document.getElementById('chk-terms').checked;}
 
@@ -1364,23 +1293,389 @@ function mostrarResumen(){
   showScreen('screen-resumen');
 }
 
+
+/* ═══════════════════════════════════════════════════════════════════════
+   🔑 CUENTAS — Login con Google (Supabase Auth)
+═══════════════════════════════════════════════════════════════════════ */
+const SESS_KEY='gala_sesion_v1';
+let SESION=null, MI_UID=null, MI_EMAIL='';
+let PUEDE_ADMIN=false, ADMIN_ACTIVO=false, YA_VOTE=false, _adminCargado=false, _adminsCount=0;
+let MIS_VOTOS_DESEMP={};
+let fotoCrearBlob=null, _avInterval=null;
+const _fetchOrig=window.fetch.bind(window);
+
+function ahoraSeg(){return Math.floor(Date.now()/1000);}
+function jwtPayload(t){
+  try{
+    let b=String(t).split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+    while(b.length%4)b+='=';
+    return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))));
+  }catch(e){return {};}
+}
+function guardarSesion(x){SESION=x;try{localStorage.setItem(SESS_KEY,JSON.stringify(x));}catch(e){}}
+function leerSesionGuardada(){try{const x=JSON.parse(localStorage.getItem(SESS_KEY)||'null');return x&&x.access_token?x:null;}catch(e){return null;}}
+function borrarSesionLocal(){SESION=null;try{localStorage.removeItem(SESS_KEY);}catch(e){}}
+
+// Google nos devuelve a esta misma página con la sesión en la dirección (#access_token=...)
+function leerRetornoOAuth(){
+  const ph=new URLSearchParams(location.hash.startsWith('#')?location.hash.slice(1):'');
+  const pq=new URLSearchParams(location.search.startsWith('?')?location.search.slice(1):'');
+  const p=(ph.get('access_token')||ph.get('error')||ph.get('error_description'))?ph:pq;
+  const at=p.get('access_token'), err=p.get('error_description')||p.get('error');
+  if(!at&&!err)return null;
+  history.replaceState(null,'',location.pathname);
+  if(!at)return {error:err};
+  return {access_token:at,refresh_token:p.get('refresh_token'),expires_at:ahoraSeg()+(parseInt(p.get('expires_in'))||3600)};
+}
+
+let _refrescando=null;
+async function refrescarSesion(){
+  if(!SESION||!SESION.refresh_token)return false;
+  try{
+    const r=await _fetchOrig(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`,{
+      method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY},
+      body:JSON.stringify({refresh_token:SESION.refresh_token})
+    });
+    if(!r.ok)return false;
+    const d=await r.json();if(!d.access_token)return false;
+    guardarSesion({access_token:d.access_token,refresh_token:d.refresh_token||SESION.refresh_token,expires_at:ahoraSeg()+(d.expires_in||3600)});
+    return true;
+  }catch(e){return null;} // sin internet: no cerramos la sesión
+}
+async function asegurarSesionFresca(){
+  if(!SESION)return;
+  if(SESION.expires_at-ahoraSeg()>60)return;
+  if(!_refrescando)_refrescando=refrescarSesion().finally(()=>{_refrescando=null;});
+  const ok=await _refrescando;
+  if(ok===false)sesionVencida();
+}
+function sesionVencida(){borrarSesionLocal();location.replace(location.pathname);}
+
+// Todas las peticiones a Supabase salen con la sesión de la persona (así la base sabe quién es)
+window.fetch=async function(input,init){
+  const url=typeof input==='string'?input:((input&&input.url)||'');
+  if(SESION&&url.startsWith(SUPABASE_URL)&&!url.includes('/auth/v1/')){
+    await asegurarSesionFresca();
+    if(SESION){
+      init=Object.assign({},init||{});
+      const h=new Headers(init.headers||{});
+      if(!h.has('Authorization'))h.set('Authorization','Bearer '+SESION.access_token);
+      init.headers=h;
+    }
+  }
+  return _fetchOrig(input,init);
+};
+function authHeaders(){return {'Content-Type':'application/json','apikey':SUPABASE_KEY};}
+
+async function rpc(nombre,args){
+  const r=await fetch(`${SUPABASE_URL}/rest/v1/rpc/${nombre}`,{method:'POST',headers:authHeaders(),body:JSON.stringify(args||{})});
+  const t=await r.text();let d=null;try{d=JSON.parse(t);}catch(e){}
+  if(!r.ok)throw new Error((d&&(d.message||d.hint))||t||String(r.status));
+  return d;
+}
+
+function loginGoogle(){
+  const b=document.getElementById('btn-google');if(b)b.disabled=true;
+  const redir=location.origin+location.pathname;
+  location.href=`${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redir)}&prompt=select_account`;
+}
+function mostrarLogin(msg){
+  document.body.classList.remove('con-sesion');
+  const b=document.getElementById('btn-google');if(b)b.disabled=false;
+  showScreen('screen-login');
+  if(msg)showMsg('login-msg',esc(msg),'error');
+}
+async function cerrarSesion(){
+  if(!confirm('¿Cerrar sesión?'))return;
+  try{if(ADMIN_ACTIVO)await rpc('admin_lock');}catch(e){}
+  try{if(SESION)await _fetchOrig(`${SUPABASE_URL}/auth/v1/logout?scope=local`,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SESION.access_token}});}catch(e){}
+  borrarSesionLocal();
+  try{sessionStorage.clear();}catch(e){}
+  location.replace(location.pathname);
+}
+
+/* ───────── personajes ───────── */
+function aplicarPersonajes(pjData){
+  PJ_INFO={};pjData.forEach(p=>{PJ_INFO[p.nombre]={rol:p.rol||'',avatar_url:p.avatar_url||''};});
+  TODOS=pjData.map(p=>p.nombre);
+  CHICOS=pjData.filter(p=>p.genero==='M').map(p=>p.nombre);
+  CHICAS=pjData.filter(p=>p.genero==='F').map(p=>p.nombre);
+  invalidarCatCache();
+}
+async function recargarPersonajes(){
+  try{
+    const r=await fetch(`${SUPABASE_URL}/rest/v1/gala_personajes?select=nombre,genero,rol,avatar_url&order=nombre.asc`,{headers:{'apikey':SUPABASE_KEY}});
+    const d=await r.json();if(Array.isArray(d))aplicarPersonajes(d);
+  }catch(e){}
+}
+function setFallback(){CHICOS=[];CHICAS=[];TODOS=[];PJ_INFO={};}
+function cargarPersonajesSelect(){}
+function cargarPersonajesChatSelect(){}
+function verificarCambiosCategorias(){return [];}
+
+/* ───────── arranque ───────── */
+async function arrancar(){
+  const ret=leerRetornoOAuth();
+  if(ret&&ret.access_token)guardarSesion(ret);else SESION=leerSesionGuardada();
+  try{
+    await inicializarApp();
+    if(ret&&ret.error){mostrarLogin('No se pudo iniciar sesión: '+ret.error);return;}
+    if(!SESION){mostrarLogin();return;}
+    await asegurarSesionFresca();
+    if(!SESION)return;
+    await entrarConSesion();
+  }finally{ocultarOverlay();}
+}
+
+async function entrarConSesion(){
+  const pl=jwtPayload(SESION.access_token);MI_UID=pl.sub||null;MI_EMAIL=(pl.email||'').toLowerCase();
+  let cuenta=null;
+  try{
+    const r=await fetch(`${SUPABASE_URL}/rest/v1/gala_cuentas?select=personaje&limit=1`,{headers:{'apikey':SUPABASE_KEY}});
+    if(r.status===401){sesionVencida();return;}
+    const d=await r.json();cuenta=(Array.isArray(d)&&d[0])?d[0].personaje:null;
+  }catch(e){mostrarLogin('No se pudo conectar. Revisa tu internet e intenta de nuevo.');return;}
+  try{
+    PUEDE_ADMIN=(await rpc('puede_ser_admin'))===true;
+    ADMIN_ACTIVO=PUEDE_ADMIN?((await rpc('es_admin'))===true):false;
+  }catch(e){PUEDE_ADMIN=false;ADMIN_ACTIVO=false;}
+  if(!cuenta){
+    document.body.classList.remove('con-sesion');
+    prepararCrear();showScreen('screen-crear');return;
+  }
+  await recargarPersonajes();
+  personajeActual=chatPersonaje=cuenta;
+  try{
+    const rv=await fetch(`${SUPABASE_URL}/rest/v1/gala_votos?select=categoria&limit=1`,{headers:{'apikey':SUPABASE_KEY}});
+    const dv=await rv.json();YA_VOTE=Array.isArray(dv)&&dv.length>0;
+  }catch(e){YA_VOTE=false;}
+  entrarALaGala();
+}
+
+function entrarALaGala(){
+  document.body.classList.add('con-sesion');
+  pintarUserBar();aplicarEstadoAdmin();
+  if(PUEDE_ADMIN)setInterval(refrescarEstadoAdmin,300000);
+  switchTab('votar');
+}
+function pintarUserBar(){
+  const n=personajeActual,foto=pjFoto(n),rol=pjRol(n);
+  document.getElementById('user-bar').innerHTML=
+    `<div class="ub-quien">${foto?`<img class="ub-av" src="${esc(foto)}" alt="">`:'<div class="ub-av"></div>'}`+
+    `<div class="ub-txt">${esc(n)}${rol?` <small>· ${esc(rol)}</small>`:''}</div></div>`+
+    `<button class="ub-salir" onclick="cerrarSesion()">🚪 Cerrar sesión</button>`;
+}
+
+/* ───────── crear personaje ───────── */
+function prepararCrear(){
+  fotoCrearBlob=null;
+  const f=document.getElementById('foto-crear');f.classList.remove('con-foto');f.innerHTML='<span id="foto-icon">📷</span>';
+  ['crear-nombre','crear-rol'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('crear-msg').style.display='none';
+  const b=document.getElementById('btn-crear');b.disabled=false;b.classList.remove('loading');
+}
+function elegirFotoPersonaje(input){
+  const f=input.files&&input.files[0];if(!f)return;
+  if(!/^image\//.test(f.type)){showMsg('crear-msg','Elige un archivo de imagen.','error');return;}
+  if(f.size>15*1024*1024){showMsg('crear-msg','Esa imagen pesa demasiado (máx. 15 MB).','error');return;}
+  const url=URL.createObjectURL(f),img=new Image();
+  img.onload=()=>{
+    const S=512,c=document.createElement('canvas');c.width=c.height=S;
+    const m=Math.min(img.width,img.height);
+    c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,S,S);
+    URL.revokeObjectURL(url);
+    c.toBlob(b=>{
+      if(!b){showMsg('crear-msg','No se pudo procesar la imagen. Prueba con otra.','error');return;}
+      fotoCrearBlob=b;
+      const el=document.getElementById('foto-crear');
+      el.innerHTML=`<img src="${URL.createObjectURL(b)}" alt="">`;el.classList.add('con-foto');
+      document.getElementById('crear-msg').style.display='none';
+    },'image/jpeg',0.86);
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);showMsg('crear-msg','No se pudo leer esa imagen. Prueba con otra.','error');};
+  img.src=url;input.value='';
+}
+function textoErrorCrear(m){
+  m=String(m||'');
+  const t={nombre_en_uso:'Ese nombre ya lo tiene otro personaje. Elige otro.',nombre_invalido:'El nombre debe tener entre 2 y 30 letras.',
+    rol_invalido:'El rol debe tener entre 2 y 40 letras.',caracteres_no_permitidos:'Quita los símbolos raros del nombre o del rol (comillas, paréntesis, < >, comas).',
+    nombre_reservado:'Ese nombre está reservado. Elige otro.',ya_tienes_personaje:'Tu cuenta ya tiene un personaje.',
+    foto_invalida:'La imagen no se pudo validar. Elígela de nuevo.',login_requerido:'Tu sesión venció. Entra de nuevo.'};
+  for(const k in t)if(m.includes(k))return t[k];
+  if(m.startsWith('foto:'))return 'No se pudo subir la imagen ('+esc(m.slice(5))+'). Prueba con otra más liviana.';
+  return 'No se pudo crear el personaje. Intenta de nuevo.';
+}
+async function crearMiPersonaje(){
+  const nombre=document.getElementById('crear-nombre').value.trim().replace(/\s+/g,' ');
+  const rol=document.getElementById('crear-rol').value.trim().replace(/\s+/g,' ');
+  if(nombre.length<2){showMsg('crear-msg','Escribe el nombre de tu personaje (mínimo 2 letras).','error');return;}
+  if(rol.length<2){showMsg('crear-msg','Escribe el rol de tu personaje.','error');return;}
+  if(!fotoCrearBlob){showMsg('crear-msg','Elige una imagen para tu personaje.','error');return;}
+  const btn=document.getElementById('btn-crear');btn.disabled=true;btn.classList.add('loading');
+  document.getElementById('crear-msg').style.display='none';
+  const archivo=`${MI_UID}/${Date.now()}.jpg`;let subida=false;
+  try{
+    const up=await fetch(`${SUPABASE_URL}/storage/v1/object/avatars/${archivo}`,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'image/jpeg','x-upsert':'false'},body:fotoCrearBlob});
+    if(!up.ok){const e=await up.json().catch(()=>({}));throw new Error('foto:'+(e.message||up.status));}
+    subida=true;
+    const nuevo=await rpc('crear_personaje',{p_nombre:nombre,p_rol:rol,p_foto:`${SUPABASE_URL}/storage/v1/object/public/avatars/${archivo}`});
+    await recargarPersonajes();
+    personajeActual=chatPersonaje=nuevo||nombre;YA_VOTE=false;
+    entrarALaGala();
+  }catch(e){
+    if(subida){try{await fetch(`${SUPABASE_URL}/storage/v1/object/avatars/${archivo}`,{method:'DELETE',headers:{'apikey':SUPABASE_KEY}});}catch(_){}}
+    showMsg('crear-msg',textoErrorCrear(e.message),'error');
+    btn.disabled=false;btn.classList.remove('loading');
+  }
+}
+
+/* ───────── votar ───────── */
+function mostrarPantallaVotar(){
+  const activas=['screen-welcome','screen-voting','screen-resumen','screen-thanks'];
+  if(activas.some(id=>{const x=document.getElementById(id);return x&&x.classList.contains('active');}))return;
+  if(YA_VOTE){showScreen('screen-thanks');return;}
+  const foto=pjFoto(personajeActual),rol=pjRol(personajeActual);
+  document.getElementById('welcome-quien').innerHTML=
+    `${foto?`<img src="${esc(foto)}" alt="">`:''}<div>Votas como<br><span style="color:var(--gold3)">${esc(personajeActual)}</span>${rol?` <small>· ${esc(rol)}</small>`:''}</div>`;
+  const chk=document.getElementById('chk-terms');if(chk)chk.checked=false;
+  const bs=document.getElementById('btn-start');if(bs)bs.disabled=true;
+  showScreen('screen-welcome');
+}
+function volverInicio(){catIndex=0;todosLosVotos={};CATS_CACHE=null;switchTab('votar');}
 async function enviarVotos(){
   const btn=document.getElementById('btn-enviar-final');
   btn.disabled=true;btn.classList.add('loading');
   try{
     for(const cat of getCategorias()){
       if(cat.locked)continue;const noms=todosLosVotos[cat.id]||[];if(!noms.length)continue;
-      await fetch(`${SUPABASE_URL}/rest/v1/gala_votos`,{
+      const res=await fetch(`${SUPABASE_URL}/rest/v1/gala_votos`,{
         method:'POST',
         headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Prefer':'return=minimal'},
         body:JSON.stringify({personaje_votante:personajeActual,categoria:cat.id,nominados_votados:noms})
       });
+      if(!res.ok){
+        const t=await res.text();
+        if(res.status===409||/duplicate|unique/i.test(t)){
+          YA_VOTE=true;showMsg('resumen-msg','Ya habías votado en esta gala. Un voto por cuenta.','error');
+          btn.disabled=false;btn.classList.remove('loading');return;
+        }
+        throw new Error(t);
+      }
     }
+    YA_VOTE=true;
     setTimeout(()=>showScreen('screen-thanks'),600);
   }catch(e){
     showMsg('resumen-msg','Error al enviar los votos. Intenta de nuevo.','error');
     btn.disabled=false;btn.classList.remove('loading');
   }
+}
+async function votarDesempate(id,personaje){
+  if(yaVotoEnDesempate(id)){alert('Ya votaste en este desempate.');return;}
+  try{
+    await rpc('votar_desempate',{p_id:id,p_personaje:personaje});
+    MIS_VOTOS_DESEMP[id]=personaje;
+    const res2=await fetch(`${SUPABASE_URL}/rest/v1/gala_desempates?id=eq.${id}&select=*`,{headers:{'apikey':SUPABASE_KEY}});
+    const [dActual]=await res2.json();
+    const cardVieja=document.getElementById(`dcard-${id}`);if(cardVieja&&dActual)cardVieja.replaceWith(renderDesempateCard(dActual));
+  }catch(e){
+    if(String(e.message).includes('ya_votaste')){MIS_VOTOS_DESEMP[id]=MIS_VOTOS_DESEMP[id]||personaje;loadDesempates();}
+    else alert('No se pudo registrar tu voto.');
+  }
+}
+
+/* ───────── chat: ya no se elige personaje, se usa el de la cuenta ───────── */
+function iniciarChat(){mostrarChatActivo();cargarChatInicial();suscribirRealtime();}
+function mostrarChatActivo(){
+  document.getElementById('chat-activo-wrap').style.display='block';
+  document.getElementById('chat-who-nombre').textContent=pjEtiqueta(personajeActual);
+  refrescarTodosAvatares();
+  if(!_avInterval)_avInterval=setInterval(refrescarTodosAvatares,30000);
+}
+async function refrescarTodosAvatares(){
+  if(!chatPersonaje)return;
+  const scr=document.getElementById('screen-chat');if(!scr||!scr.classList.contains('active'))return;
+  try{
+    const r=await fetch(`${SUPABASE_URL}/rest/v1/gala_personajes?select=nombre,genero,rol,avatar_url`,{headers:{'apikey':SUPABASE_KEY}});
+    const d=await r.json();
+    if(Array.isArray(d))d.forEach(p=>{PJ_INFO[p.nombre]={rol:p.rol||'',avatar_url:p.avatar_url||''};});
+    const box=document.getElementById('chat-box');if(!box)return;
+    const atBottom=box.scrollHeight-box.scrollTop<=box.clientHeight+80;
+    box.innerHTML='';
+    if(chatHayMas){const btn=document.createElement('div');btn.className='chat-load-more';btn.textContent='⬆ Cargar mensajes anteriores';btn.onclick=cargarMasMensajes;box.appendChild(btn);}
+    chatMensajes.forEach(m=>box.appendChild(crearBurbuja(m)));
+    if(atBottom)box.scrollTop=box.scrollHeight;
+  }catch(e){}
+}
+
+/* ───────── admin: correo autorizado + contraseña (se verifica en la base de datos) ───────── */
+async function intentarDesbloqueo(passId,msgId){
+  const el=document.getElementById(passId);const pass=el.value;
+  if(!pass){showMsg(msgId,'Ingresa tu contraseña.','error');return;}
+  try{
+    const est=await rpc('admin_unlock',{p_clave:pass});
+    if(est==='ok'){el.value='';ADMIN_ACTIVO=true;aplicarEstadoAdmin();return;}
+    const t={mal:'Contraseña incorrecta.',bloqueado:'Demasiados intentos. Espera 15 minutos.',no_admin:'Tu cuenta no está autorizada como administradora.'};
+    showMsg(msgId,t[est]||'No se pudo verificar.','error');
+  }catch(e){showMsg(msgId,'Error de conexión.','error');}
+}
+function verificarAdmin(){return intentarDesbloqueo('admin-pass','admin-msg');}
+function verificarAdminDesempate(){return intentarDesbloqueo('adm-desemp-pass','adm-desemp-msg');}
+function verificarAdminChat(){return intentarDesbloqueo('chat-admin-pass','chat-admin-msg');}
+
+function aplicarEstadoAdmin(){
+  document.querySelectorAll('.admin-panel').forEach(p=>{p.style.display=PUEDE_ADMIN?'block':'none';});
+  [['admin-locked','admin-content'],['adm-desemp-locked','adm-desemp-content'],['chat-admin-locked-wrap','chat-admin-content-wrap']].forEach(([a,b])=>{
+    const x=document.getElementById(a),y=document.getElementById(b);
+    if(x)x.style.display=ADMIN_ACTIVO?'none':'block';
+    if(y)y.style.display=ADMIN_ACTIVO?'block':'none';
+  });
+  if(ADMIN_ACTIVO&&!_adminCargado){
+    _adminCargado=true;
+    loadBuzonAdmin();loadHistorial();renderListaPersonajes();cargarEstadoCatNuevo();
+    poblarCatSelect();cargarSelectCerrar();poblarSelectResultadosChat();cargarAdminsLista();
+  }
+}
+async function refrescarEstadoAdmin(){
+  try{const v=(await rpc('es_admin'))===true;if(v!==ADMIN_ACTIVO){ADMIN_ACTIVO=v;if(!v)_adminCargado=false;aplicarEstadoAdmin();}}catch(e){}
+}
+
+function renderListaPersonajes(){
+  const c=document.getElementById('lista-chicos');if(!c)return;c.innerHTML='';
+  if(!TODOS.length){c.innerHTML='<div style="color:var(--muted);font-size:.85rem;padding:8px">Aún no hay personajes</div>';return;}
+  [...TODOS].sort((a,b)=>a.localeCompare(b)).forEach(nombre=>{
+    const div=document.createElement('div');div.className='personaje-item';
+    const foto=pjFoto(nombre),rol=pjRol(nombre);
+    div.innerHTML=`${foto?`<img class="pj-av" src="${esc(foto)}" alt="" onerror="this.style.display='none'">`:''}<span class="pj-name">${esc(nombre)}${rol?`<small class="pj-rol">${esc(rol)}</small>`:''}</span><button class="pj-del" title="Eliminar" onclick="confirmarEliminarPersonaje('${nombre.replace(/'/g,"\\'")}')">✕</button>`;
+    c.appendChild(div);
+  });
+}
+
+async function cargarAdminsLista(){
+  const c=document.getElementById('lista-admins');if(!c)return;
+  try{
+    const r=await fetch(`${SUPABASE_URL}/rest/v1/gala_admins?select=email&order=created_at.asc`,{headers:{'apikey':SUPABASE_KEY}});
+    const d=await r.json();const lista=Array.isArray(d)?d:[];_adminsCount=lista.length;c.innerHTML='';
+    lista.forEach(a=>{
+      const div=document.createElement('div');div.className='personaje-item';
+      div.innerHTML=`<span class="pj-name" style="word-break:break-all">${esc(a.email)}${a.email===MI_EMAIL?'<small class="pj-rol">tú</small>':''}</span><button class="pj-del" title="Quitar" onclick="quitarAdmin('${a.email.replace(/'/g,"\\'")}')">✕</button>`;
+      c.appendChild(div);
+    });
+  }catch(e){}
+}
+async function agregarAdminEmail(){
+  const el=document.getElementById('nuevo-admin-email');const email=el.value.trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showMsg('admin-admins-msg','Escribe un correo válido.','error');return;}
+  try{
+    const r=await fetch(`${SUPABASE_URL}/rest/v1/gala_admins`,{method:'POST',headers:{...authHeaders(),'Prefer':'return=minimal'},body:JSON.stringify({email})});
+    if(!r.ok){const t=await r.text();showMsg('admin-admins-msg',/duplicate|unique/i.test(t)?'Ese correo ya es admin.':'No se pudo agregar.','error');return;}
+    el.value='';showMsg('admin-admins-msg','✅ Agregado. Esa persona también necesitará la contraseña.','success');cargarAdminsLista();
+  }catch(e){showMsg('admin-admins-msg','Error de conexión.','error');}
+}
+async function quitarAdmin(email){
+  if(_adminsCount<=1){alert('Debe quedar al menos un administrador.');return;}
+  if(!confirm(email===MI_EMAIL?'Te vas a quitar a ti mismo como admin. ¿Seguro?':`¿Quitar a ${email} como admin?`))return;
+  try{await fetch(`${SUPABASE_URL}/rest/v1/gala_admins?email=eq.${encodeURIComponent(email)}`,{method:'DELETE',headers:authHeaders()});}catch(e){}
+  cargarAdminsLista();
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -1389,110 +1684,7 @@ async function enviarVotos(){
 const CHAT_PAGE_SIZE=80;
 let chatTotalCargados=0,chatHayMas=false;
 
-function iniciarChat(){
-  if(chatPersonaje){mostrarChatActivo();cargarChatInicial();suscribirRealtime();}
-  else{document.getElementById('chat-pick-wrap').style.display='block';document.getElementById('chat-activo-wrap').style.display='none';}
-}
 
-async function confirmarPersonajeChat(){
-  const sel=document.getElementById('chat-sel-personaje');const val=sel.value;
-  if(!val){showMsg('chat-pick-msg','Selecciona un personaje para continuar.','error');return;}
-  if(val==='__admin__'){
-    const clave=prompt('🔐 Ingresa tu contraseña de administrador:');
-    if(!clave)return;
-    try{
-      const res=await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`,{
-        method:'POST',
-        headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY},
-        body:JSON.stringify({email:'henyermelendezvirguez@inedimacg.edu.co',password:clave})
-      });
-      const data=await res.json();
-      if(!res.ok||!data.access_token){showMsg('chat-pick-msg','Contraseña incorrecta.','error');return;}
-      _supaAdminToken=data.access_token;
-    }catch(e){showMsg('chat-pick-msg','Error de conexión.','error');return;}
-    chatPersonaje='Abel (Admin)';chatAdminVerificado=true;
-    if(chatAvatarDataUrl) await subirYGuardarAvatar('Abel (Admin)', chatAvatarDataUrl);
-    chatAvatarDataUrl=null;
-  }else{
-  chatPersonaje=val;
-  chatAdminVerificado=false;
-  if(chatAvatarDataUrl) await subirYGuardarAvatar(val, chatAvatarDataUrl);
-  chatAvatarDataUrl=null;
-  saltarFoto();
-}
-  document.getElementById('chat-pick-msg').style.display='none';
-  mostrarChatActivo();await cargarChatInicial();suscribirRealtime();
-  if(chatAdminVerificado){
-    document.getElementById('chat-admin-locked-wrap').style.display='none';
-    document.getElementById('chat-admin-content-wrap').style.display='block';
-    poblarSelectResultadosChat();
-  }
-}
-async function refrescarTodosAvatares(){
-  if(!chatPersonaje)return;
-  try{
-    Object.keys(sessionStorage).filter(k=>k.startsWith('av_')).forEach(k=>sessionStorage.removeItem(k));
-    avatarCache={};
-
-    // ✅ Consultar AMBAS tablas y combinar
-    const [avRes1, avRes2] = await Promise.all([
-      fetch(`${SUPABASE_URL}/rest/v1/gala_personajes?select=nombre,avatar_url`,
-        {headers:{'apikey':SUPABASE_KEY}}),
-      fetch(`${SUPABASE_URL}/rest/v1/gala_avatares_chat?select=personaje,avatar_url`,
-        {headers:{'apikey':SUPABASE_KEY}})
-    ]);
-
-    const avData1 = await avRes1.json();
-    const avData2 = await avRes2.json();
-
-    // Primero los de gala_personajes
-    if(Array.isArray(avData1)){
-      avData1.forEach(p=>{
-        if(p.avatar_url){
-          avatarCache[p.nombre]=p.avatar_url;
-          sessionStorage.setItem('av_'+p.nombre,p.avatar_url);
-        }
-      });
-    }
-
-    // Luego los de gala_avatares_chat (sobreescribe si hay más reciente)
-    if(Array.isArray(avData2)){
-      avData2.forEach(p=>{
-        if(p.avatar_url){
-          avatarCache[p.personaje]=p.avatar_url;
-          sessionStorage.setItem('av_'+p.personaje,p.avatar_url);
-        }
-      });
-    }
-
-    // Re-renderizar burbujas
-    const box=document.getElementById('chat-box');
-    if(!box)return;
-    const atBottom=box.scrollHeight-box.scrollTop<=box.clientHeight+80;
-    box.innerHTML='';
-    if(chatHayMas){const btn=document.createElement('div');btn.className='chat-load-more';btn.textContent='⬆ Cargar mensajes anteriores';btn.onclick=cargarMasMensajes;box.appendChild(btn);}
-    chatMensajes.forEach(m=>box.appendChild(crearBurbuja(m)));
-    if(atBottom)box.scrollTop=box.scrollHeight;
-  }catch(e){}
-}
-function mostrarChatActivo(){
-  document.getElementById('chat-pick-wrap').style.display='none';
-  document.getElementById('chat-activo-wrap').style.display='block';
-  document.getElementById('chat-who-nombre').textContent=chatPersonaje;
-  document.getElementById('chat-admin-panel').style.display=chatAdminVerificado?'block':'none';
-  refrescarTodosAvatares();
-  setInterval(refrescarTodosAvatares, 30000);
-}
-
-function salirChat(){
-  detenerChat();chatPersonaje='';chatAdminVerificado=false;chatUltimoId=0;chatMensajes=[];chatTotalCargados=0;
-  document.getElementById('chat-sel-personaje').value='';
-  document.getElementById('chat-pick-wrap').style.display='block';
-  document.getElementById('chat-activo-wrap').style.display='none';
-  document.getElementById('chat-admin-locked-wrap').style.display='block';
-  document.getElementById('chat-admin-content-wrap').style.display='none';
-  document.getElementById('chat-admin-panel').style.display='none';
-}
 
 function detenerChat(){
   if(chatRealtimeChannel){clearInterval(chatRealtimeChannel);chatRealtimeChannel=null;}
@@ -1518,11 +1710,11 @@ async function cargarChatInicial(){
     if(pjsEnChat.length){
       try{
         const avRes=await fetch(
-          `${SUPABASE_URL}/rest/v1/gala_personajes?nombre=in.(${pjsEnChat.map(p=>`"${p}"`).join(',')})&select=nombre,avatar_url`,
+          `${SUPABASE_URL}/rest/v1/gala_personajes?nombre=in.(${pjsEnChat.map(p=>`"${p}"`).join(',')})&select=nombre,rol,avatar_url`,
           {headers:{'apikey':SUPABASE_KEY}}
         );
         const avData=await avRes.json();
-        if(Array.isArray(avData))avData.forEach(p=>{if(p.avatar_url){avatarCache[p.nombre]=p.avatar_url;sessionStorage.setItem('av_'+p.nombre,p.avatar_url);}});
+        if(Array.isArray(avData))avData.forEach(p=>{PJ_INFO[p.nombre]={rol:p.rol||'',avatar_url:p.avatar_url||''};});
       }catch(e){}
     }
     chatMensajes.forEach(m=>box.appendChild(crearBurbuja(m)));
@@ -1559,7 +1751,7 @@ function suscribirRealtime(){
       if(pjsNuevos.length){
         try{
           const avRes=await fetch(
-            `${SUPABASE_URL}/rest/v1/gala_personajes?nombre=in.(${pjsNuevos.map(p=>`"${p}"`).join(',')})&select=nombre,avatar_url`,
+            `${SUPABASE_URL}/rest/v1/gala_personajes?nombre=in.(${pjsNuevos.map(p=>`"${p}"`).join(',')})&select=nombre,rol,avatar_url`,
             {headers:{'apikey':SUPABASE_KEY}}
           );
           const avData=await avRes.json();
@@ -1587,8 +1779,8 @@ function crearBurbuja(m){
   const tipo=m.tipo||'usuario';
   const hora=new Date(m.created_at).toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
   const iniciales=(m.personaje||'?').substring(0,2).toUpperCase();
-  const fotoGuardada=avatarCache[m.personaje]||sessionStorage.getItem('av_'+m.personaje)||null;
-  const avatarInner=tipo==='sistema'?'⚙':fotoGuardada?`<img src="${fotoGuardada}" alt="">`:iniciales;
+  const fotoGuardada=pjFoto(m.personaje)||null;
+  const avatarInner=tipo==='sistema'?'⚙':fotoGuardada?`<img src="${esc(fotoGuardada)}" alt="">`:iniciales;
   const avatarClass=tipo==='sistema'?'sistema':tipo==='admin'?'admin':'user';
 
   // Detectar si es sticker
@@ -1604,7 +1796,7 @@ function crearBurbuja(m){
   wrap.innerHTML=`
     <div class="chat-avatar ${avatarClass}">${avatarInner}</div>
     <div class="chat-content">
-      <div class="chat-name ${avatarClass}">${esc(m.personaje)}${tipo==='admin'?' 👑':''}</div>
+      <div class="chat-name ${avatarClass}">${esc(m.personaje)}${pjRol(m.personaje)?` <span class="chat-rol">· ${esc(pjRol(m.personaje))}</span>`:''}${tipo==='admin'?' 👑':''}</div>
       ${contenido}
       <div class="chat-hora">${hora}</div>
     </div>`;
@@ -1615,36 +1807,19 @@ async function enviarMensajeChat(){
   if(!chatPersonaje||chatEnviando)return;
   const input=document.getElementById('chat-input-texto');const texto=input.value.trim();if(!texto)return;
   chatEnviando=true;const btn=document.getElementById('chat-send-btn');btn.disabled=true;
-  const tipo=chatAdminVerificado?'admin':'usuario';
+  const tipo='usuario';
   try{
-    await fetch(`${SUPABASE_URL}/rest/v1/gala_chat`,{
+    const res=await fetch(`${SUPABASE_URL}/rest/v1/gala_chat`,{
       method:'POST',
       headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Prefer':'return=minimal'},
       body:JSON.stringify({personaje:chatPersonaje,mensaje:texto,tipo})
     });
+    if(!res.ok)throw new Error('envio');
     input.value='';document.getElementById('chat-char-count').textContent='0/200';
   }catch(e){alert('Error al enviar mensaje.');}
   setTimeout(()=>{chatEnviando=false;btn.disabled=false;input.focus();},800);
 }
 
-async function verificarAdminChat(){
-  const pass=document.getElementById('chat-admin-pass').value;
-  if(!pass){showMsg('chat-admin-msg','Ingresa tu contraseña.','error');return;}
-  try{
-    const res=await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`,{
-      method:'POST',
-      headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY},
-      body:JSON.stringify({email:'henyermelendezvirguez@inedimacg.edu.co',password:pass})
-    });
-    const data=await res.json();
-    if(!res.ok||!data.access_token){showMsg('chat-admin-msg','Contraseña incorrecta.','error');return;}
-    _supaAdminToken=data.access_token;chatAdminVerificado=true;
-    document.getElementById('chat-admin-pass').value='';
-    document.getElementById('chat-admin-locked-wrap').style.display='none';
-    document.getElementById('chat-admin-content-wrap').style.display='block';
-    poblarSelectResultadosChat();
-  }catch(e){showMsg('chat-admin-msg','Error de conexión.','error');}
-}
 
 function poblarSelectResultadosChat(){
   const sel=document.getElementById('chat-cat-result-select');if(sel.options.length>1)return;
@@ -1914,32 +2089,6 @@ async function resetearPuntosPersonaje(){
 /* ═══════════════════════════════════════════════════════════════════════
    🔐 ADMIN GALA
 ═══════════════════════════════════════════════════════════════════════ */
-async function verificarAdmin(){
-  const pass=document.getElementById('admin-pass').value;
-  if(!pass){showMsg('admin-msg','Ingresa tu contraseña.','error');return;}
-  const btnEl=document.querySelector('#admin-locked .btn-gold');
-  if(btnEl){btnEl.classList.add('loading');btnEl.disabled=true;}
-  try{
-    const res=await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`,{
-      method:'POST',
-      headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY},
-      body:JSON.stringify({email:'henyermelendezvirguez@inedimacg.edu.co',password:pass})
-    });
-    const data=await res.json();
-    if(!res.ok||!data.access_token){
-      showMsg('admin-msg','Contraseña incorrecta.','error');
-      if(btnEl){btnEl.classList.remove('loading');btnEl.disabled=false;}return;
-    }
-    _supaAdminToken=data.access_token;
-    document.getElementById('admin-pass').value='';
-    document.getElementById('admin-locked').style.display='none';
-    document.getElementById('admin-content').style.display='block';
-    loadBuzonAdmin();loadHistorial();renderListaPersonajes();cargarEstadoCatNuevo();
-  }catch(e){
-    showMsg('admin-msg','Error de conexión. Intenta de nuevo.','error');
-    if(btnEl){btnEl.classList.remove('loading');btnEl.disabled=false;}
-  }
-}
 
 async function cerrarGala(){
   const btn=document.getElementById('btn-cerrar-gala');btn.classList.add('loading');btn.disabled=true;
@@ -2061,7 +2210,7 @@ function toggleConteos(){
    ⚔️ DESEMPATE
 ═══════════════════════════════════════════════════════════════════════ */
 function desempKey(id){return `gala_desemp_${id}`;}
-function yaVotoEnDesempate(id){return!!localStorage.getItem(desempKey(id));}
+function yaVotoEnDesempate(id){return!!MIS_VOTOS_DESEMP[id];}
 function marcarVotoDesempate(id){localStorage.setItem(desempKey(id),'1');}
 
 function poblarCatSelect(){
@@ -2069,29 +2218,16 @@ function poblarCatSelect(){
   getCategorias().filter(c=>!c.locked).forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.nombre;sel.appendChild(o);});
 }
 
-async function verificarAdminDesempate(){
-  const pass=document.getElementById('adm-desemp-pass').value;
-  if(!pass){showMsg('adm-desemp-msg','Ingresa tu contraseña.','error');return;}
-  try{
-    const res=await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`,{
-      method:'POST',
-      headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY},
-      body:JSON.stringify({email:'henyermelendezvirguez@inedimacg.edu.co',password:pass})
-    });
-    const data=await res.json();
-    if(!res.ok||!data.access_token){showMsg('adm-desemp-msg','Contraseña incorrecta.','error');return;}
-    _supaAdminToken=data.access_token;
-    document.getElementById('adm-desemp-pass').value='';
-    document.getElementById('adm-desemp-locked').style.display='none';
-    document.getElementById('adm-desemp-content').style.display='block';
-    poblarCatSelect();cargarSelectCerrar();
-  }catch(e){showMsg('adm-desemp-msg','Error de conexión.','error');}
-}
 
 async function loadDesempates(){
   const wrap=document.getElementById('desempate-activos-wrap');if(!wrap)return;
   wrap.innerHTML='<div class="loading-state"><div class="spinner"></div><p>Cargando...</p></div>';
   try{
+    try{
+      const rv=await fetch(`${SUPABASE_URL}/rest/v1/gala_desempate_votos?select=desempate_id,personaje`,{headers:{'apikey':SUPABASE_KEY}});
+      const dv=await rv.json();MIS_VOTOS_DESEMP={};
+      if(Array.isArray(dv))dv.forEach(v=>{MIS_VOTOS_DESEMP[v.desempate_id]=v.personaje;});
+    }catch(e){}
     const res=await fetch(`${SUPABASE_URL}/rest/v1/gala_desempates?select=*&order=id.desc`,{headers:{'apikey':SUPABASE_KEY}});
     const data=await res.json();
     if(!Array.isArray(data)||!data.length){wrap.innerHTML='<div class="empty-state"><p>⚔️ No hay desempates activos.</p></div>';return;}
@@ -2118,7 +2254,7 @@ function renderDesempateCard(d){
       return `<div class="desemp-btn ${isG?'sel-desemp':''}" style="cursor:default">${isG?'🏆 ':''}${esc(p)} <span style="font-size:.75rem;opacity:.7">(${v} voto${v!==1?'s':''})</span></div>`;
     }).join('');
   }else if(yaVoto){
-    const miVoto=localStorage.getItem(desempKey(d.id));
+    const miVoto=MIS_VOTOS_DESEMP[d.id];
     nomHTML=personajes.map(p=>{
       const sel=p===miVoto;
       return `<div class="desemp-btn ${sel?'sel-desemp':''}" style="cursor:default">${sel?'⭐ ':''}${esc(p)}</div>`;
@@ -2142,20 +2278,6 @@ function renderDesempateCard(d){
   return div;
 }
 
-async function votarDesempate(id,personaje,personajes){
-  if(yaVotoEnDesempate(id)){alert('Ya votaste en este desempate.');return;}
-  try{
-    const res=await fetch(`${SUPABASE_URL}/rest/v1/gala_desempates?id=eq.${id}&select=votos`,{headers:{'apikey':SUPABASE_KEY}});
-    const data=await res.json();if(!data||!data[0])return;
-    const votos=data[0].votos?JSON.parse(typeof data[0].votos==='string'?data[0].votos:JSON.stringify(data[0].votos)):{};
-    votos[personaje]=(votos[personaje]||0)+1;
-    await fetch(`${SUPABASE_URL}/rest/v1/gala_desempates?id=eq.${id}`,{method:'PATCH',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Prefer':'return=minimal'},body:JSON.stringify({votos:JSON.stringify(votos)})});
-    localStorage.setItem(desempKey(id),personaje);
-    const res2=await fetch(`${SUPABASE_URL}/rest/v1/gala_desempates?id=eq.${id}&select=*`,{headers:{'apikey':SUPABASE_KEY}});
-    const [dActual]=await res2.json();
-    const cardVieja=document.getElementById(`dcard-${id}`);if(cardVieja&&dActual)cardVieja.replaceWith(renderDesempateCard(dActual));
-  }catch(e){console.error(e);}
-}
 
 async function publicarDesempate(){
   const catId=document.getElementById('adm-cat-select').value;
@@ -2276,47 +2398,13 @@ async function limpiarDesempates(){
 /* ═══════════════════════════════════════════════════════════════════════
    👤 GESTIÓN PERSONAJES
 ═══════════════════════════════════════════════════════════════════════ */
-function selGenero(g){
-  generoSeleccionado=g;
-  document.getElementById('radio-masc').classList.toggle('sel',g==='M');
-  document.getElementById('radio-fem').classList.toggle('sel',g==='F');
-}
-
-function renderListaPersonajes(){renderListaGrupo('lista-chicos',CHICOS,'M');renderListaGrupo('lista-chicas',CHICAS,'F');}
-
-function renderListaGrupo(cid,lista,genero){
-  const c=document.getElementById(cid);c.innerHTML='';
-  if(!lista.length){c.innerHTML='<div style="color:var(--muted);font-size:.85rem;padding:8px">Sin personajes</div>';return;}
-  [...lista].sort().forEach(nombre=>{
-    const div=document.createElement('div');div.className='personaje-item';
-    div.innerHTML=`${pjFoto(nombre)?`<img class="pj-av" src="${esc(pjFoto(nombre))}" alt="" onerror="this.style.display='none'">`:''}<span class="pj-name">${esc(nombre)}${pjRol(nombre)?`<small class="pj-rol">${esc(pjRol(nombre))}</small>`:''}</span><span class="genero-tag ${genero==='M'?'m':'f'}">${genero==='M'?'♂':'♀'}</span><button class="pj-del" title="Eliminar" onclick="confirmarEliminarPersonaje('${nombre.replace(/'/g,"\\'")}')">✕</button>`;
-    c.appendChild(div);
-  });
-}
-
-async function agregarPersonaje(){
-  const nombreRaw=document.getElementById('nuevo-pj-nombre').value.trim();const rolRaw=document.getElementById('nuevo-pj-rol').value.trim();const fotoRaw=document.getElementById('nuevo-pj-foto').value.trim();const rb=document.getElementById('pj-result-box');
-  if(!nombreRaw){showMsg('nuevo-pj-msg','Escribe el nombre.','error');return;}
-  if(!generoSeleccionado){showMsg('nuevo-pj-msg','Selecciona el género.','error');return;}
-  const nombreNorm=normalizar(nombreRaw);const duplicado=getTodos().find(p=>normalizar(p)===nombreNorm);
-  if(duplicado){showMsg('nuevo-pj-msg',`Ya existe un personaje similar: "${esc(duplicado)}".`,'error');return;}
-  try{
-    const res=await fetch(`${SUPABASE_URL}/rest/v1/gala_personajes`,{method:'POST',headers:{...authHeaders(true),'Prefer':'return=minimal'},body:JSON.stringify({nombre:nombreRaw,genero:generoSeleccionado,rol:rolRaw||null,avatar_url:fotoRaw||null})});
-    if(!res.ok)throw new Error();
-  }catch(e){showMsg('nuevo-pj-msg','Error al guardar.','error');return;}
-  if(generoSeleccionado==='M')CHICOS.push(nombreRaw);else CHICAS.push(nombreRaw);PJ_INFO[nombreRaw]={rol:rolRaw,avatar_url:fotoRaw};
-  invalidarCatCache();rb.innerHTML=`✅ "${esc(nombreRaw)}" agregado.`;rb.style.display='block';
-  document.getElementById('nuevo-pj-nombre').value='';document.getElementById('nuevo-pj-rol').value='';document.getElementById('nuevo-pj-foto').value='';generoSeleccionado='';
-  document.getElementById('radio-masc').classList.remove('sel');document.getElementById('radio-fem').classList.remove('sel');
-  renderListaPersonajes();cargarPersonajesSelect();cargarPersonajesChatSelect();verificarCambiosCategorias();
-}
 
 async function confirmarEliminarPersonaje(nombre){if(!confirm(`¿Eliminar a "${nombre}" de la gala?`))return;await eliminarPersonaje(nombre);}
 
 async function eliminarPersonaje(nombre){
   const rb=document.getElementById('pj-result-box');
   const iC=CHICOS.indexOf(nombre);const iCh=CHICAS.indexOf(nombre);
-  if(iC>-1)CHICOS.splice(iC,1);if(iCh>-1)CHICAS.splice(iCh,1);delete PJ_INFO[nombre];
+  if(iC>-1)CHICOS.splice(iC,1);if(iCh>-1)CHICAS.splice(iCh,1);delete PJ_INFO[nombre];TODOS=TODOS.filter(n=>n!==nombre);
   try{await fetch(`${SUPABASE_URL}/rest/v1/gala_historial?personaje=eq.${encodeURIComponent(nombre)}`,{method:'DELETE',headers:authHeaders(true)});}catch(e){}
   try{await fetch(`${SUPABASE_URL}/rest/v1/gala_personajes?nombre=eq.${encodeURIComponent(nombre)}`,{method:'DELETE',headers:authHeaders(true)});}catch(e){}
   invalidarCatCache();
@@ -2325,13 +2413,6 @@ async function eliminarPersonaje(nombre){
   rb.innerHTML=msg;rb.style.display='block';renderListaPersonajes();cargarPersonajesSelect();cargarPersonajesChatSelect();loadHistorial();
 }
 
-function verificarCambiosCategorias(){
-  const cambios=[];const nP=contarVersiones('pomni'),nZ=contarVersiones('zooble'),nJ=contarVersiones('jax');
-  if(nP<3)cambios.push(`"Mejor POMNI" bloqueada (${nP} versión${nP!==1?'es':''})`);else cambios.push(`"Mejor POMNI" activa ✅`);
-  if(nZ<3)cambios.push(`"Mejor ZOOBLE" bloqueada (${nZ} versión${nZ!==1?'es':''})`);else cambios.push(`"Mejor ZOOBLE" activa ✅`);
-  if(nJ<3)cambios.push(`"Mejor JAX" bloqueada (${nJ} versión${nJ!==1?'es':''})`);else cambios.push(`"Mejor JAX" activa ✅`);
-  return cambios;
-}
 
 async function cargarEstadoCatNuevo(){
   try{
@@ -2376,19 +2457,7 @@ async function activarCatNuevo(activar){
 /* ═══════════════════════════════════════════════════════════════════════
    NAVEGACIÓN
 ═══════════════════════════════════════════════════════════════════════ */
-function volverInicio(){
-  personajeActual='';catIndex=0;todosLosVotos={};CATS_CACHE=null;
-  const chk=document.getElementById('chk-terms');if(chk)chk.checked=false;
-  const btn=document.getElementById('btn-start');if(btn)btn.disabled=true;
-  document.getElementById('sel-personaje').value='';
-  showScreen('screen-select');
-  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===0));
-}
-function authHeaders(esAdmin=false){
-  const h={'Content-Type':'application/json','apikey':SUPABASE_KEY};
-  if(esAdmin&&_supaAdminToken)h['Authorization']=`Bearer ${_supaAdminToken}`;
-  return h;
-}
+
 let minitopConteos={};
 
 async function loadMiniTopCats(){
@@ -2688,11 +2757,11 @@ async function guardarSticker(){
     // Convertir canvas a blob
     const canvas=document.getElementById('sticker-canvas');
     const blob=await new Promise(res=>canvas.toBlob(res,'image/png',0.9));
-    const fileName=`${chatPersonaje.replace(/\s+/g,'_')}_${Date.now()}.png`;
+    const fileName=`${MI_UID}/${chatPersonaje.replace(/[^a-zA-Z0-9]+/g,'_')}_${Date.now()}.png`;
 
     // Subir a Supabase Storage
     const uploadRes=await fetch(
-      `${SUPABASE_URL}/storage/v1/object/stickers/${encodeURIComponent(fileName)}`,
+      `${SUPABASE_URL}/storage/v1/object/stickers/${fileName}`,
       {
         method:'POST',
         headers:{
@@ -2709,7 +2778,7 @@ async function guardarSticker(){
     }
 
     // URL pública
-    const publicUrl=`${SUPABASE_URL}/storage/v1/object/public/stickers/${encodeURIComponent(fileName)}`;
+    const publicUrl=`${SUPABASE_URL}/storage/v1/object/public/stickers/${fileName}`;
 
     // Guardar en tabla
     await fetch(`${SUPABASE_URL}/rest/v1/gala_stickers`,{
@@ -2761,7 +2830,7 @@ async function enviarSticker(url){
       body:JSON.stringify({
         personaje:chatPersonaje,
         mensaje:`[sticker]${url}[/sticker]`,
-        tipo:chatAdminVerificado?'admin':'usuario'
+        tipo:'usuario'
       })
     });
   }catch(e){alert('Error al enviar sticker.');}
@@ -2818,42 +2887,11 @@ async function loadAsistencia(){
     listaSi.innerHTML='<div style="color:#fca5a5;font-size:.8rem">Error al cargar.</div>';
   }
 }
-async function subirYGuardarAvatar(personaje, dataUrl) {
-  try {
-    const blob = await (await fetch(dataUrl)).blob();
-    const fileName = `avatar_${personaje.replace(/\s+/g,'_').replace(/[^a-zA-Z0-9_]/g,'')}_${Date.now()}.jpg`;
-    const uploadRes = await fetch(
-      `${SUPABASE_URL}/storage/v1/object/avatars/${encodeURIComponent(fileName)}`,
-      { method:'POST', headers:{'apikey':SUPABASE_KEY,'Content-Type':'image/jpeg','x-upsert':'true'}, body:blob }
-    );
-    if (!uploadRes.ok) return;
-    const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/avatars/${encodeURIComponent(fileName)}`;
 
-    // ✅ NUEVO: guardar en gala_avatares_chat con el nombre EXACTO del chat
-    await fetch(`${SUPABASE_URL}/rest/v1/gala_avatares_chat`,
-      {
-        method: 'POST',
-        headers: {
-          ...authHeaders(false),
-          'Prefer': 'resolution=merge-duplicates,return=minimal'
-        },
-        body: JSON.stringify({ personaje: personaje, avatar_url: publicUrl })
-      }
-    );
-
-    // También intentar actualizar gala_personajes por si el nombre coincide
-    await fetch(`${SUPABASE_URL}/rest/v1/gala_personajes?nombre=eq.${encodeURIComponent(personaje)}`,
-      { method:'PATCH', headers:{...authHeaders(false),'Prefer':'return=minimal'}, body:JSON.stringify({avatar_url:publicUrl}) }
-    );
-
-    avatarCache[personaje] = publicUrl;
-    sessionStorage.setItem('av_'+personaje, publicUrl);
-  } catch(e) { console.error('Error subiendo avatar:',e); }
-}
 /* ═══════════════════════════════════════════════════════════════════════
    ARRANQUE
 ═══════════════════════════════════════════════════════════════════════ */
-inicializarApp();
+arrancar();
 </script>
 <script>
   if ('serviceWorker' in navigator) {
