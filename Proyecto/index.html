@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="GALA TADC">
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
 <title>GALA TADC — Personaje Favorito de la Seman</title>
-<link href="https://fonts.googleapis.com/css2?famialy=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* ═══════════════════════════════════════════════════════════════
    VARIABLES & RESET
@@ -435,6 +435,52 @@ body:not(.con-sesion) .tabs, body:not(.con-sesion) #user-bar{display:none !impor
 .welcome-quien img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);}
 .welcome-quien small{color:var(--muted);font-weight:600;}
 .chat-rol{color:var(--muted);font-weight:600;font-size:.72rem;}
+
+/* ═══════════════════════════════════════════════════════════════
+   FIX MÓVIL — evita desbordes horizontales (los hijos de grid/flex
+   no se encogían por min-width:auto y ensanchaban toda la página)
+═══════════════════════════════════════════════════════════════ */
+html{-webkit-text-size-adjust:100%;overflow-x:hidden;}
+body{max-width:100%;}
+.container{width:100%;}
+.card,.admin-panel,.admin-section,.hist-table{min-width:0;max-width:100%;}
+.nominados-grid>*,.desemp-nominados>*,.personajes-grid>*,.hist-row>*,.hist-thead>*,
+div[style*="grid-template-columns:1fr 1fr"]>*{min-width:0;}
+.personajes-grid{grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));}
+.personaje-item{min-width:0;}
+.personaje-item .pj-name{min-width:0;overflow-wrap:anywhere;}
+.h-name{min-width:0;overflow-wrap:anywhere;}
+/* el input de correo no tenía estilo (salía blanco) */
+input[type="email"],input[type="number"],input[type="url"],input[type="search"]{
+  width:100%;background:var(--card2);border:1px solid var(--border);border-radius:10px;
+  padding:13px 16px;color:var(--white);font-family:'Nunito',sans-serif;font-size:.95rem;
+  font-weight:700;outline:none;transition:border-color .3s;appearance:none;min-width:0;}
+input[type="email"]:focus{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(245,200,66,.1);}
+input[type="email"]::placeholder,input[type="text"]::placeholder{color:var(--muted);opacity:.7;}
+select{padding-right:38px;text-overflow:ellipsis;min-width:0;}
+.select-wrap{min-width:0;}
+.admin-input-row{flex-wrap:wrap;}
+.admin-input-row input{flex:1 1 180px;min-width:0;}
+.admin-btn-sm{white-space:nowrap;flex:0 0 auto;}
+.reset-pts-wrap .select-wrap{flex:2 1 180px !important;}
+.reset-pts-wrap .btn{flex:1 1 120px !important;}
+
+@media(max-width:500px){
+  .container{padding:14px 12px;}
+  .gala-header{padding:20px 0 16px;margin-bottom:20px;}
+  .gala-sub{font-size:.68rem;letter-spacing:2px;}
+  .card{padding:20px 14px;border-radius:16px;}
+  .admin-panel{padding:14px 10px;}
+  .admin-section{padding:14px 12px;}
+  .btn{font-size:.85rem;letter-spacing:1px;padding:14px 10px;}
+  .admin-btn-sm{padding:13px 14px;font-size:.8rem;}
+  .admin-input-row .admin-btn-sm,.reset-pts-wrap .btn{width:100%;}
+  .personajes-grid{grid-template-columns:1fr;}
+  .hist-thead,.hist-row{grid-template-columns:30px minmax(0,1fr) 88px 64px;padding-left:10px;padding-right:10px;}
+  .hist-thead{font-size:.56rem;letter-spacing:.3px;padding-top:10px;padding-bottom:10px;}
+  .h-name{font-size:.85rem;}
+  .h-stars,.h-trophies{font-size:.75rem;gap:1px;}
+}
 </style>
 </head>
 <body>
@@ -506,6 +552,14 @@ body:not(.con-sesion) .tabs, body:not(.con-sesion) #user-bar{display:none !impor
       <div class="field">
         <label>Rol del personaje</label>
         <input type="text" id="crear-rol" maxlength="40" placeholder="ej: Forajido" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>Género del personaje</label>
+        <div class="radio-group" id="crear-genero">
+          <div class="radio-opt" data-g="M" onclick="elegirGenero('M')">♂ Masculino</div>
+          <div class="radio-opt" data-g="F" onclick="elegirGenero('F')">♀ Femenino</div>
+        </div>
+        <div style="font-size:.72rem;color:var(--muted);margin-top:6px">Solo se usa para las categorías de masculino / femenino favorito. No se muestra en tu perfil.</div>
       </div>
       <div class="msg" id="crear-msg"></div>
       <button class="btn btn-gold" id="btn-crear" onclick="crearMiPersonaje()">✨ CREAR MI PERSONAJE<span class="btn-spinner"></span></button>
@@ -1396,7 +1450,7 @@ async function cerrarSesion(){
 
 /* ───────── personajes ───────── */
 function aplicarPersonajes(pjData){
-  PJ_INFO={};pjData.forEach(p=>{PJ_INFO[p.nombre]={rol:p.rol||'',avatar_url:p.avatar_url||''};});
+  PJ_INFO={};pjData.forEach(p=>{PJ_INFO[p.nombre]={rol:p.rol||'',avatar_url:p.avatar_url||'',genero:p.genero||''};});
   TODOS=pjData.map(p=>p.nombre);
   CHICOS=pjData.filter(p=>p.genero==='M').map(p=>p.nombre);
   CHICAS=pjData.filter(p=>p.genero==='F').map(p=>p.nombre);
@@ -1471,8 +1525,13 @@ function prepararCrear(){
   fotoCrearBlob=null;
   const f=document.getElementById('foto-crear');f.classList.remove('con-foto');f.innerHTML='<span id="foto-icon">📷</span>';
   ['crear-nombre','crear-rol'].forEach(id=>document.getElementById(id).value='');
+  elegirGenero('');
   document.getElementById('crear-msg').style.display='none';
   const b=document.getElementById('btn-crear');b.disabled=false;b.classList.remove('loading');
+}
+function elegirGenero(g){
+  generoSeleccionado=g||'';
+  document.querySelectorAll('#crear-genero .radio-opt').forEach(el=>el.classList.toggle('sel',el.dataset.g===generoSeleccionado));
 }
 // Decodifica una imagen de forma robusta: createImageBitmap -> <img> -> HEIC/HEIF (convertido a JPEG)
 function cargarHeic2any(){
@@ -1538,7 +1597,9 @@ function textoErrorCrear(m){
   const t={nombre_en_uso:'Ese nombre ya lo tiene otro personaje. Elige otro.',nombre_invalido:'El nombre debe tener entre 2 y 30 letras.',
     rol_invalido:'El rol debe tener entre 2 y 40 letras.',caracteres_no_permitidos:'Quita los símbolos raros del nombre o del rol (comillas, paréntesis, < >, comas).',
     nombre_reservado:'Ese nombre está reservado. Elige otro.',ya_tienes_personaje:'Tu cuenta ya tiene un personaje.',
-    foto_invalida:'La imagen no se pudo validar. Elígela de nuevo.',login_requerido:'Tu sesión venció. Entra de nuevo.'};
+    foto_invalida:'La imagen no se pudo validar. Elígela de nuevo.',login_requerido:'Tu sesión venció. Entra de nuevo.',
+    genero_invalido:'Elige si tu personaje es masculino o femenino.'};
+  if(/Could not find the function|PGRST202/.test(m))return 'Falta actualizar la base de datos (función crear_personaje con género). Avisa al admin.';
   for(const k in t)if(m.includes(k))return t[k];
   if(m.startsWith('foto:'))return 'No se pudo subir la imagen ('+esc(m.slice(5))+'). Prueba con otra más liviana.';
   return 'No se pudo crear el personaje. Intenta de nuevo.';
@@ -1548,6 +1609,7 @@ async function crearMiPersonaje(){
   const rol=document.getElementById('crear-rol').value.trim().replace(/\s+/g,' ');
   if(nombre.length<2){showMsg('crear-msg','Escribe el nombre de tu personaje (mínimo 2 letras).','error');return;}
   if(rol.length<2){showMsg('crear-msg','Escribe el rol de tu personaje.','error');return;}
+  if(generoSeleccionado!=='M'&&generoSeleccionado!=='F'){showMsg('crear-msg','Elige si tu personaje es masculino o femenino.','error');return;}
   if(!fotoCrearBlob){showMsg('crear-msg','Elige una imagen para tu personaje.','error');return;}
   const btn=document.getElementById('btn-crear');btn.disabled=true;btn.classList.add('loading');
   document.getElementById('crear-msg').style.display='none';
@@ -1556,7 +1618,7 @@ async function crearMiPersonaje(){
     const up=await fetch(`${SUPABASE_URL}/storage/v1/object/avatars/${archivo}`,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'image/jpeg','x-upsert':'false'},body:fotoCrearBlob});
     if(!up.ok){const e=await up.json().catch(()=>({}));throw new Error('foto:'+(e.message||up.status));}
     subida=true;
-    const nuevo=await rpc('crear_personaje',{p_nombre:nombre,p_rol:rol,p_foto:`${SUPABASE_URL}/storage/v1/object/public/avatars/${archivo}`});
+    const nuevo=await rpc('crear_personaje',{p_nombre:nombre,p_rol:rol,p_foto:`${SUPABASE_URL}/storage/v1/object/public/avatars/${archivo}`,p_genero:generoSeleccionado});
     await recargarPersonajes();
     personajeActual=chatPersonaje=nuevo||nombre;YA_VOTE=false;
     entrarALaGala();
@@ -1635,7 +1697,7 @@ async function refrescarTodosAvatares(){
   try{
     const r=await fetch(`${SUPABASE_URL}/rest/v1/gala_personajes?select=nombre,genero,rol,avatar_url`,{headers:{'apikey':SUPABASE_KEY}});
     const d=await r.json();
-    if(Array.isArray(d))d.forEach(p=>{PJ_INFO[p.nombre]={rol:p.rol||'',avatar_url:p.avatar_url||''};});
+    if(Array.isArray(d))d.forEach(p=>{PJ_INFO[p.nombre]={rol:p.rol||'',avatar_url:p.avatar_url||'',genero:p.genero||''};});
     const box=document.getElementById('chat-box');if(!box)return;
     const atBottom=box.scrollHeight-box.scrollTop<=box.clientHeight+80;
     box.innerHTML='';
@@ -1682,8 +1744,9 @@ function renderListaPersonajes(){
   if(!TODOS.length){c.innerHTML='<div style="color:var(--muted);font-size:.85rem;padding:8px">Aún no hay personajes</div>';return;}
   [...TODOS].sort((a,b)=>a.localeCompare(b)).forEach(nombre=>{
     const div=document.createElement('div');div.className='personaje-item';
-    const foto=pjFoto(nombre),rol=pjRol(nombre);
-    div.innerHTML=`${foto?`<img class="pj-av" src="${esc(foto)}" alt="" onerror="this.style.display='none'">`:''}<span class="pj-name">${esc(nombre)}${rol?`<small class="pj-rol">${esc(rol)}</small>`:''}</span><button class="pj-del" title="Eliminar" onclick="confirmarEliminarPersonaje('${nombre.replace(/'/g,"\\'")}')">✕</button>`;
+    const foto=pjFoto(nombre),rol=pjRol(nombre),g=(PJ_INFO[nombre]||{}).genero;
+    const gTag=g==='M'?'<span class="genero-tag m">♂ Masculino</span>':g==='F'?'<span class="genero-tag f">♀ Femenino</span>':'<span class="genero-tag" style="background:rgba(239,68,68,.1);color:#fca5a5;border:1px solid rgba(239,68,68,.25)">Sin género</span>';
+    div.innerHTML=`${foto?`<img class="pj-av" src="${esc(foto)}" alt="" onerror="this.style.display='none'">`:''}<span class="pj-name">${esc(nombre)}${rol?`<small class="pj-rol">${esc(rol)}</small>`:''}<span style="display:block;margin-top:4px">${gTag}</span></span><button class="pj-del" title="Eliminar" onclick="confirmarEliminarPersonaje('${nombre.replace(/'/g,"\\'")}')">✕</button>`;
     c.appendChild(div);
   });
 }
@@ -1752,7 +1815,7 @@ async function cargarChatInicial(){
           {headers:{'apikey':SUPABASE_KEY}}
         );
         const avData=await avRes.json();
-        if(Array.isArray(avData))avData.forEach(p=>{PJ_INFO[p.nombre]={rol:p.rol||'',avatar_url:p.avatar_url||''};});
+        if(Array.isArray(avData))avData.forEach(p=>{PJ_INFO[p.nombre]={rol:p.rol||'',avatar_url:p.avatar_url||'',genero:(PJ_INFO[p.nombre]||{}).genero||''};});
       }catch(e){}
     }
     chatMensajes.forEach(m=>box.appendChild(crearBurbuja(m)));
