@@ -553,6 +553,14 @@ select{padding-right:38px;text-overflow:ellipsis;min-width:0;}
         <label>Rol del personaje</label>
         <input type="text" id="crear-rol" maxlength="40" placeholder="ej: Forajido" autocomplete="off">
       </div>
+      <div class="field">
+        <label>Género del personaje</label>
+        <div class="radio-group" id="crear-genero">
+          <div class="radio-opt" data-g="M" onclick="elegirGenero('M')">♂ Masculino</div>
+          <div class="radio-opt" data-g="F" onclick="elegirGenero('F')">♀ Femenino</div>
+        </div>
+        <div style="font-size:.72rem;color:var(--muted);margin-top:6px">Solo se usa para las categorías de masculino / femenino favorito. No se muestra en tu perfil.</div>
+      </div>
       <div class="msg" id="crear-msg"></div>
       <button class="btn btn-gold" id="btn-crear" onclick="crearMiPersonaje()">✨ CREAR MI PERSONAJE<span class="btn-spinner"></span></button>
       <button class="btn btn-outline" style="margin-top:10px" onclick="cerrarSesion()">Cerrar sesión</button>
@@ -1442,7 +1450,7 @@ async function cerrarSesion(){
 
 /* ───────── personajes ───────── */
 function aplicarPersonajes(pjData){
-  PJ_INFO={};pjData.forEach(p=>{PJ_INFO[p.nombre]={rol:p.rol||'',avatar_url:p.avatar_url||''};});
+  PJ_INFO={};pjData.forEach(p=>{PJ_INFO[p.nombre]={rol:p.rol||'',avatar_url:p.avatar_url||'',genero:p.genero||''};});
   TODOS=pjData.map(p=>p.nombre);
   CHICOS=pjData.filter(p=>p.genero==='M').map(p=>p.nombre);
   CHICAS=pjData.filter(p=>p.genero==='F').map(p=>p.nombre);
@@ -1517,8 +1525,13 @@ function prepararCrear(){
   fotoCrearBlob=null;
   const f=document.getElementById('foto-crear');f.classList.remove('con-foto');f.innerHTML='<span id="foto-icon">📷</span>';
   ['crear-nombre','crear-rol'].forEach(id=>document.getElementById(id).value='');
+  elegirGenero('');
   document.getElementById('crear-msg').style.display='none';
   const b=document.getElementById('btn-crear');b.disabled=false;b.classList.remove('loading');
+}
+function elegirGenero(g){
+  generoSeleccionado=g||'';
+  document.querySelectorAll('#crear-genero .radio-opt').forEach(el=>el.classList.toggle('sel',el.dataset.g===generoSeleccionado));
 }
 function elegirFotoPersonaje(input){
   const f=input.files&&input.files[0];if(!f)return;
@@ -1546,7 +1559,9 @@ function textoErrorCrear(m){
   const t={nombre_en_uso:'Ese nombre ya lo tiene otro personaje. Elige otro.',nombre_invalido:'El nombre debe tener entre 2 y 30 letras.',
     rol_invalido:'El rol debe tener entre 2 y 40 letras.',caracteres_no_permitidos:'Quita los símbolos raros del nombre o del rol (comillas, paréntesis, < >, comas).',
     nombre_reservado:'Ese nombre está reservado. Elige otro.',ya_tienes_personaje:'Tu cuenta ya tiene un personaje.',
-    foto_invalida:'La imagen no se pudo validar. Elígela de nuevo.',login_requerido:'Tu sesión venció. Entra de nuevo.'};
+    foto_invalida:'La imagen no se pudo validar. Elígela de nuevo.',login_requerido:'Tu sesión venció. Entra de nuevo.',
+    genero_invalido:'Elige si tu personaje es masculino o femenino.'};
+  if(/Could not find the function|PGRST202/.test(m))return 'Falta actualizar la base de datos (función crear_personaje con género). Avisa al admin.';
   for(const k in t)if(m.includes(k))return t[k];
   if(m.startsWith('foto:'))return 'No se pudo subir la imagen ('+esc(m.slice(5))+'). Prueba con otra más liviana.';
   return 'No se pudo crear el personaje. Intenta de nuevo.';
@@ -1556,6 +1571,7 @@ async function crearMiPersonaje(){
   const rol=document.getElementById('crear-rol').value.trim().replace(/\s+/g,' ');
   if(nombre.length<2){showMsg('crear-msg','Escribe el nombre de tu personaje (mínimo 2 letras).','error');return;}
   if(rol.length<2){showMsg('crear-msg','Escribe el rol de tu personaje.','error');return;}
+  if(generoSeleccionado!=='M'&&generoSeleccionado!=='F'){showMsg('crear-msg','Elige si tu personaje es masculino o femenino.','error');return;}
   if(!fotoCrearBlob){showMsg('crear-msg','Elige una imagen para tu personaje.','error');return;}
   const btn=document.getElementById('btn-crear');btn.disabled=true;btn.classList.add('loading');
   document.getElementById('crear-msg').style.display='none';
@@ -1564,7 +1580,7 @@ async function crearMiPersonaje(){
     const up=await fetch(`${SUPABASE_URL}/storage/v1/object/avatars/${archivo}`,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'image/jpeg','x-upsert':'false'},body:fotoCrearBlob});
     if(!up.ok){const e=await up.json().catch(()=>({}));throw new Error('foto:'+(e.message||up.status));}
     subida=true;
-    const nuevo=await rpc('crear_personaje',{p_nombre:nombre,p_rol:rol,p_foto:`${SUPABASE_URL}/storage/v1/object/public/avatars/${archivo}`});
+    const nuevo=await rpc('crear_personaje',{p_nombre:nombre,p_rol:rol,p_foto:`${SUPABASE_URL}/storage/v1/object/public/avatars/${archivo}`,p_genero:generoSeleccionado});
     await recargarPersonajes();
     personajeActual=chatPersonaje=nuevo||nombre;YA_VOTE=false;
     entrarALaGala();
@@ -1643,7 +1659,7 @@ async function refrescarTodosAvatares(){
   try{
     const r=await fetch(`${SUPABASE_URL}/rest/v1/gala_personajes?select=nombre,genero,rol,avatar_url`,{headers:{'apikey':SUPABASE_KEY}});
     const d=await r.json();
-    if(Array.isArray(d))d.forEach(p=>{PJ_INFO[p.nombre]={rol:p.rol||'',avatar_url:p.avatar_url||''};});
+    if(Array.isArray(d))d.forEach(p=>{PJ_INFO[p.nombre]={rol:p.rol||'',avatar_url:p.avatar_url||'',genero:p.genero||''};});
     const box=document.getElementById('chat-box');if(!box)return;
     const atBottom=box.scrollHeight-box.scrollTop<=box.clientHeight+80;
     box.innerHTML='';
@@ -1690,8 +1706,9 @@ function renderListaPersonajes(){
   if(!TODOS.length){c.innerHTML='<div style="color:var(--muted);font-size:.85rem;padding:8px">Aún no hay personajes</div>';return;}
   [...TODOS].sort((a,b)=>a.localeCompare(b)).forEach(nombre=>{
     const div=document.createElement('div');div.className='personaje-item';
-    const foto=pjFoto(nombre),rol=pjRol(nombre);
-    div.innerHTML=`${foto?`<img class="pj-av" src="${esc(foto)}" alt="" onerror="this.style.display='none'">`:''}<span class="pj-name">${esc(nombre)}${rol?`<small class="pj-rol">${esc(rol)}</small>`:''}</span><button class="pj-del" title="Eliminar" onclick="confirmarEliminarPersonaje('${nombre.replace(/'/g,"\\'")}')">✕</button>`;
+    const foto=pjFoto(nombre),rol=pjRol(nombre),g=(PJ_INFO[nombre]||{}).genero;
+    const gTag=g==='M'?'<span class="genero-tag m">♂ Masculino</span>':g==='F'?'<span class="genero-tag f">♀ Femenino</span>':'<span class="genero-tag" style="background:rgba(239,68,68,.1);color:#fca5a5;border:1px solid rgba(239,68,68,.25)">Sin género</span>';
+    div.innerHTML=`${foto?`<img class="pj-av" src="${esc(foto)}" alt="" onerror="this.style.display='none'">`:''}<span class="pj-name">${esc(nombre)}${rol?`<small class="pj-rol">${esc(rol)}</small>`:''}<span style="display:block;margin-top:4px">${gTag}</span></span><button class="pj-del" title="Eliminar" onclick="confirmarEliminarPersonaje('${nombre.replace(/'/g,"\\'")}')">✕</button>`;
     c.appendChild(div);
   });
 }
@@ -1760,7 +1777,7 @@ async function cargarChatInicial(){
           {headers:{'apikey':SUPABASE_KEY}}
         );
         const avData=await avRes.json();
-        if(Array.isArray(avData))avData.forEach(p=>{PJ_INFO[p.nombre]={rol:p.rol||'',avatar_url:p.avatar_url||''};});
+        if(Array.isArray(avData))avData.forEach(p=>{PJ_INFO[p.nombre]={rol:p.rol||'',avatar_url:p.avatar_url||'',genero:(PJ_INFO[p.nombre]||{}).genero||''};});
       }catch(e){}
     }
     chatMensajes.forEach(m=>box.appendChild(crearBurbuja(m)));
