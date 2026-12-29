@@ -541,17 +541,13 @@ select{padding-right:38px;text-overflow:ellipsis;min-width:0;}
   <div class="screen" id="screen-crear">
     <div class="card">
       <div class="card-title">✨ Crea tu personaje</div>
-      <div class="card-sub">Se hace una sola vez. Así te verán los demás: <strong style="color:var(--gold3)">foto + Nombre · Rol</strong>.</div>
+      <div class="card-sub">Se hace una sola vez. Así te verán los demás: <strong style="color:var(--gold3)">foto + Nombre</strong>.</div>
       <div class="foto-crear" id="foto-crear" onclick="document.getElementById('foto-file').click()"><span id="foto-icon">📷</span></div>
       <div style="text-align:center;font-size:.76rem;color:var(--muted);margin-bottom:16px">Toca el círculo para elegir una imagen de tu teléfono o tu PC</div>
       <input type="file" id="foto-file" accept="image/*" style="display:none" onchange="elegirFotoPersonaje(this)">
       <div class="field">
         <label>Nombre del personaje</label>
         <input type="text" id="crear-nombre" maxlength="30" placeholder="ej: Satoru Gojo" autocomplete="off">
-      </div>
-      <div class="field">
-        <label>Rol del personaje</label>
-        <input type="text" id="crear-rol" maxlength="40" placeholder="ej: Forajido" autocomplete="off">
       </div>
       <div class="field">
         <label>Género del personaje</label>
@@ -1073,7 +1069,7 @@ let appLista = false;
 let PJ_INFO={}; // nombre -> {rol, avatar_url}
 let TODOS=[]; // todos los nombres de personajes
 function pjFoto(n){return (PJ_INFO[n]&&PJ_INFO[n].avatar_url)||avatarCache[n]||'';}
-function pjRol(n){return (PJ_INFO[n]&&PJ_INFO[n].rol)||'';}
+function pjRol(n){return '';}
 function pjEtiqueta(n){const r=pjRol(n);return r?`${n} · ${r}`:n;}
 function votosReq(cat){return Math.min(cat.votos,cat.nominados.filter(n=>n!==personajeActual).length);}
 
@@ -1524,7 +1520,7 @@ function pintarUserBar(){
 function prepararCrear(){
   fotoCrearBlob=null;
   const f=document.getElementById('foto-crear');f.classList.remove('con-foto');f.innerHTML='<span id="foto-icon">📷</span>';
-  ['crear-nombre','crear-rol'].forEach(id=>document.getElementById(id).value='');
+  ['crear-nombre'].forEach(id=>document.getElementById(id).value='');
   elegirGenero('');
   document.getElementById('crear-msg').style.display='none';
   const b=document.getElementById('btn-crear');b.disabled=false;b.classList.remove('loading');
@@ -1595,7 +1591,7 @@ async function elegirFotoPersonaje(input){
 function textoErrorCrear(m){
   m=String(m||'');
   const t={nombre_en_uso:'Ese nombre ya lo tiene otro personaje. Elige otro.',nombre_invalido:'El nombre debe tener entre 2 y 30 letras.',
-    rol_invalido:'El rol debe tener entre 2 y 40 letras.',caracteres_no_permitidos:'Quita los símbolos raros del nombre o del rol (comillas, paréntesis, < >, comas).',
+    rol_invalido:'El rol debe tener entre 2 y 40 letras.',caracteres_no_permitidos:'Quita los símbolos raros del nombre (comillas, paréntesis, < >, comas).',
     nombre_reservado:'Ese nombre está reservado. Elige otro.',ya_tienes_personaje:'Tu cuenta ya tiene un personaje.',
     foto_invalida:'La imagen no se pudo validar. Elígela de nuevo.',login_requerido:'Tu sesión venció. Entra de nuevo.',
     genero_invalido:'Elige si tu personaje es masculino o femenino.'};
@@ -1606,9 +1602,7 @@ function textoErrorCrear(m){
 }
 async function crearMiPersonaje(){
   const nombre=document.getElementById('crear-nombre').value.trim().replace(/\s+/g,' ');
-  const rol=document.getElementById('crear-rol').value.trim().replace(/\s+/g,' ');
   if(nombre.length<2){showMsg('crear-msg','Escribe el nombre de tu personaje (mínimo 2 letras).','error');return;}
-  if(rol.length<2){showMsg('crear-msg','Escribe el rol de tu personaje.','error');return;}
   if(generoSeleccionado!=='M'&&generoSeleccionado!=='F'){showMsg('crear-msg','Elige si tu personaje es masculino o femenino.','error');return;}
   if(!fotoCrearBlob){showMsg('crear-msg','Elige una imagen para tu personaje.','error');return;}
   const btn=document.getElementById('btn-crear');btn.disabled=true;btn.classList.add('loading');
@@ -1618,7 +1612,7 @@ async function crearMiPersonaje(){
     const up=await fetch(`${SUPABASE_URL}/storage/v1/object/avatars/${archivo}`,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'image/jpeg','x-upsert':'false'},body:fotoCrearBlob});
     if(!up.ok){const e=await up.json().catch(()=>({}));throw new Error('foto:'+(e.message||up.status));}
     subida=true;
-    const nuevo=await rpc('crear_personaje',{p_nombre:nombre,p_rol:rol,p_foto:`${SUPABASE_URL}/storage/v1/object/public/avatars/${archivo}`,p_genero:generoSeleccionado});
+    const nuevo=await rpc('crear_personaje',{p_nombre:nombre,p_rol:'Personaje',p_foto:`${SUPABASE_URL}/storage/v1/object/public/avatars/${archivo}`,p_genero:generoSeleccionado});
     await recargarPersonajes();
     personajeActual=chatPersonaje=nuevo||nombre;YA_VOTE=false;
     entrarALaGala();
